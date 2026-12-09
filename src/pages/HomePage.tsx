@@ -15,6 +15,7 @@ const method = [
 ];
 
 export function HomePage() {
+  const reduced = useReducedMotion();
   return (
     <>
       <section className="hero" id="home">
@@ -35,7 +36,7 @@ export function HomePage() {
               <motion.div
                 className="proof"
                 key={item.label}
-                initial={{ opacity: 0, scale: .9 }}
+                initial={reduced ? false : { opacity: 0, scale: .9 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ delay: .4 + index * .12, duration: .5, ease: [0.22, 1, 0.36, 1] }}

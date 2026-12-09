@@ -18,9 +18,9 @@ it("renders a compact today and total visit count", async () => {
   expect(fetch).toHaveBeenCalledTimes(2);
 });
 
-it("stays hidden when the counter service is unavailable", async () => {
+it("explains how to recover when the counter service is unavailable", async () => {
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
   render(<VisitorCount />);
 
-  await waitFor(() => expect(screen.queryByText(/今日/)).not.toBeInTheDocument());
+  await waitFor(() => expect(screen.getByText("访问统计暂不可用，请稍后刷新")).toBeInTheDocument());
 });

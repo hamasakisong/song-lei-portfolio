@@ -41,7 +41,7 @@ function ProjectCasePage({ project }: { project: ProjectRecord }) {
             </motion.section>
           </Reveal>
         </aside>
-        <main className="case-narrative">
+        <div className="case-narrative">
           <Reveal><Link className="back-link" to="/#work">← 返回精选案例</Link></Reveal>
           <CaseSection index="01" title="项目背景与业务问题"><p>{project.problem}</p></CaseSection>
           <CaseSection index="02" title="我的角色"><p>{project.role}</p></CaseSection>
@@ -55,7 +55,7 @@ function ProjectCasePage({ project }: { project: ProjectRecord }) {
           <CaseSection index="06" title="界面与流程证据"><ProjectMedia media={project.media} />{!project.media.length && <p className="muted-note">核心交付物已在上方概览；完整原型与工程材料可通过外部链接查看。</p>}</CaseSection>
           <CaseSection index="07" title="结果与交付"><ul className="outcome-list">{project.outcome.map((item) => <li key={item}>{item}</li>)}</ul></CaseSection>
           <CaseSection index="08" title="复盘"><blockquote>{project.reflection}</blockquote></CaseSection>
-        </main>
+        </div>
       </div>
       <nav className="case-next" aria-label="案例导航"><div className="container"><Link to="/#work">继续查看其他案例 →</Link></div></nav>
     </article>
