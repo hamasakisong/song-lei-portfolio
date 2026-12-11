@@ -1,4 +1,5 @@
 * { box-sizing: border-box; }
+html, body { overflow-x: clip; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--canvas); color: var(--ink); }
 body, button, a { font: inherit; }
@@ -51,3 +52,6 @@ img { display: block; max-width: 100%; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+.nav-links { background: var(--surface-solid); box-shadow: none; backdrop-filter: none; letter-spacing: 0; }
+.nav-links__active-base { transition-property: transform, opacity; }
+.eyebrow, .button, .nav-toggle, .footer-links, .footer-meta { letter-spacing: 0; text-transform: none; }

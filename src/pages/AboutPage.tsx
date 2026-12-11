@@ -5,7 +5,7 @@ export function AboutPage() {
   return (
     <article className="about-page">
       <div className="container about-hero">
-        <Reveal><p className="eyebrow">ABOUT / PRODUCT PROFILE</p><h1>{profile.role}</h1></Reveal>
+        <Reveal><h1>关于宋磊</h1></Reveal>
         <Reveal delay={.08}><p className="about-lead">{profile.intro}</p></Reveal>
       </div>
       <div className="container about-grid">

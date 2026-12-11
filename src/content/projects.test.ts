@@ -23,9 +23,9 @@ it("captures the SnapPay stored-value-card payment lifecycle without overstating
     expect.stringContaining("不宣称真实资金"),
   ]));
   expect(project?.decisions.map((item) => item.title)).toEqual(expect.arrayContaining([
-    "支付与履约分离",
-    "储值卡交易与退款规则",
-    "资金、结算与对账边界",
+    "银行卡绑定关系",
+    "购卡订单与支付状态",
+    "开卡入账与异常衔接",
   ]));
   expect(project?.evidence).toEqual(expect.arrayContaining([
     expect.objectContaining({ href: "/prototypes/snappay-admin/" }),
@@ -91,7 +91,7 @@ it("captures the Lifecare Garden platform's unified-payment design and result", 
     "通道对账",
     "以方案驱动需求确认",
   ]));
-  expect(project?.outcome).toContain("订单转化率相比单一支付方式提升约 20%");
+  expect(JSON.stringify(project)).not.toMatch(/20\s*%/);
   expect(project?.evidence.map((item) => item.label)).toContain("查看架构图");
   expect(project?.evidence.map((item) => item.href)).not.toContain("https://github.com/hamasakisong/lifecaregarden");
 });

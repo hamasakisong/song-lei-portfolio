@@ -23,13 +23,12 @@ export function HomePage() {
         <WorkspaceScene />
         <div className="container hero__inner">
           <div className="hero__copy">
-            <Reveal><p className="eyebrow">{profile.positioning}</p></Reveal>
-            <Reveal delay={.06}><p className="hero__tagline">{profile.tagline}</p></Reveal>
+            <Reveal><p className="hero__tagline">宋磊 / B 端产品经理</p></Reveal>
             <HeroTitle />
             <Reveal delay={.16}><p className="hero__intro">{profile.intro}</p></Reveal>
           </div>
           <Reveal className="hero__actions" delay={.24}>
-            <Link className="button button--primary" to="/#work">查看代表项目 →</Link>
+            <Link className="button button--primary" to="/#work">查看代表项目</Link>
           </Reveal>
           <Reveal className="proof-grid" delay={.3}>
             {profile.proof.map((item, index) => (
@@ -46,12 +45,11 @@ export function HomePage() {
             ))}
           </Reveal>
         </div>
-        <span className="scroll-cue">向下浏览 / SCROLL</span>
       </section>
 
       <section className="career-section" id="career">
         <div className="container">
-          <Reveal className="career-heading"><p className="eyebrow">01 / CAREER NARRATIVE</p><h2>从理解系统，<br />到规划可交付的产品。</h2></Reveal>
+          <Reveal className="career-heading"><h2>项目经历</h2></Reveal>
           <div className="career-list">
             {profile.career.map((item, index) => (
               <Reveal className="career-item" key={item.role} delay={index * .05}>
@@ -65,8 +63,7 @@ export function HomePage() {
       <section className="section work-section" id="work">
         <div className="container">
           <Reveal className="section-heading">
-            <p className="eyebrow">02 / SELECTED WORK</p>
-            <h2 className="work-heading__title">从业务梳理到产品落地。</h2>
+            <h2 className="work-heading__title">精选案例</h2>
           </Reveal>
           <div className="project-grid">
             {caseProjects.map((project, index) => <ProjectCard key={project.slug} project={project} featured={index === 0} />)}
@@ -76,7 +73,7 @@ export function HomePage() {
 
       <section className="section method-section" id="method">
         <div className="container method-layout">
-          <Reveal><p className="eyebrow">03 / HOW I WORK</p><h2>从业务现场，<br />到可靠交付。</h2></Reveal>
+          <Reveal><h2>工作方法</h2></Reveal>
           <div className="method-grid">
             {method.map(([title, detail], index) => (
               <Reveal className="method-step" key={title} delay={index * .06}>
@@ -89,10 +86,10 @@ export function HomePage() {
 
       <section className="section experience-invite">
         <div className="container experience-layout">
-          <Reveal><p className="eyebrow">04 / NOTES & REFLECTIONS</p><h2>记录判断形成的过程。</h2></Reveal>
+          <Reveal><h2>SaaS 设计实践</h2></Reveal>
           <Reveal delay={.08}>
-            <p>把多年支付、SaaS 与项目推进经验，沉淀为可复用的方法、边界与复盘，而不只是堆叠文档。</p>
-            <Link className="text-link" to="/experience">查看经验专题 →</Link>
+            <p>根据支付项目经验，整理商户准入、交易、退款、结算和对账流程，形成一套收单运营后台设计。</p>
+            <Link className="text-link" to="/experience">查看收单 SaaS 设计</Link>
           </Reveal>
         </div>
       </section>

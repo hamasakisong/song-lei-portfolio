@@ -33,16 +33,14 @@ function ProjectCasePage({ project }: { project: ProjectRecord }) {
                   </svg>
                 </span>
               )}
-              <span className="case-summary-card__index">0{project.order} / CASE STUDY</span>
               <h1>{project.title}</h1>
               <p>{project.summary}</p>
               <div className="tag-list">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-              <span className="case-summary-card__note">项目实践 · 产品规划视角</span>
             </motion.section>
           </Reveal>
         </aside>
         <div className="case-narrative">
-          <Reveal><Link className="back-link" to="/#work">← 返回精选案例</Link></Reveal>
+          <Reveal><Link className="back-link" to="/#work">返回精选案例</Link></Reveal>
           <CaseSection index="01" title="项目背景与业务问题"><p>{project.problem}</p></CaseSection>
           <CaseSection index="02" title="我的角色"><p>{project.role}</p></CaseSection>
           <CaseSection index="03" title="目标、约束与范围">
@@ -51,24 +49,23 @@ function ProjectCasePage({ project }: { project: ProjectRecord }) {
           <CaseSection index="04" title="关键决策与取舍">
           <div className="decision-grid">{project.decisions.map((item) => <div className="decision" key={item.title}><h3>{item.title}</h3><p>{item.detail}</p></div>)}</div>
           </CaseSection>
-          <CaseSection index="05" title="核心作品集"><PortfolioEvidence project={project} /></CaseSection>
-          <CaseSection index="06" title="界面与流程证据"><ProjectMedia media={project.media} />{!project.media.length && <p className="muted-note">核心交付物已在上方概览；完整原型与工程材料可通过外部链接查看。</p>}</CaseSection>
+          <CaseSection index="05" title="查看原型"><PortfolioEvidence project={project} /></CaseSection>
+          {project.media.length > 0 && <CaseSection index="06" title="界面预览"><ProjectMedia media={project.media} /></CaseSection>}
           <CaseSection index="07" title="结果与交付"><ul className="outcome-list">{project.outcome.map((item) => <li key={item}>{item}</li>)}</ul></CaseSection>
           <CaseSection index="08" title="复盘"><blockquote>{project.reflection}</blockquote></CaseSection>
         </div>
       </div>
-      <nav className="case-next" aria-label="案例导航"><div className="container"><Link to="/#work">继续查看其他案例 →</Link></div></nav>
+      <nav className="case-next" aria-label="案例导航"><div className="container"><Link to="/#work">继续查看其他案例</Link></div></nav>
     </article>
   );
 }
 
 function PortfolioEvidence({ project }: { project: ProjectRecord }) {
   return <div className="portfolio-evidence">
-    <div className="portfolio-evidence__grid">{project.portfolio.map((item, index) => <article key={item.title} className="portfolio-evidence__item"><span>0{index + 1}</span><h3>{item.title}</h3><p>{item.detail}</p></article>)}</div>
     {project.evidence.length > 0 && <div className="portfolio-evidence__links">{project.evidence.map((item) => <a key={item.href} href={item.href} target="_blank" rel="noreferrer">{item.label} <span aria-hidden="true">↗</span></a>)}</div>}
   </div>;
 }
 
-function CaseSection({ index, title, children }: { index: string; title: string; children: React.ReactNode }) {
-  return <Reveal className="case-section"><div className="case-section__label"><span>{index}</span><h2>{title}</h2></div><div className="case-section__content">{children}</div></Reveal>;
+function CaseSection({ title, children }: { index: string; title: string; children: React.ReactNode }) {
+  return <Reveal className="case-section" ><div className="case-section__label"><h2>{title}</h2></div><div className="case-section__content">{children}</div></Reveal>;
 }

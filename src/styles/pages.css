@@ -206,3 +206,22 @@
   .about-page { padding-top: 140px; }
   .about-grid { padding-top: 70px; }
 }
+
+/* Portfolio polish: let project content lead the presentation. */
+.hero__intro { margin-top: 32px; }
+.hero__inner { padding-top: 80px; }
+.hero__copy { padding-top: 0; }
+.proof-grid { background: transparent; border: 0; backdrop-filter: none; }
+.career-heading, .section-heading, .work-section .section-heading { grid-template-columns: minmax(0, 1fr); }
+.project-card__star-border, .case-summary-card__beam, .workspace-scene__screen-glow, .mist-field { display: none; }
+.project-card__link::before { display: none; }
+.project-card__link, .project-card--featured .project-card__link, .case-summary-card { background: var(--surface-solid); box-shadow: none; }
+.project-card__link:hover { transform: none; box-shadow: none; }
+.case-summary-card { min-height: 360px; }
+.project-card__top { justify-content: flex-start; }
+.project-card__top > span:first-child { display: none; }
+.editorial-hero { background: var(--canvas); min-height: 460px; padding: 140px 0 64px; }
+.case-section blockquote { font-size: 1.15rem; font-weight: 400; letter-spacing: 0; }
+h1, h2, h3 { text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+.project-card__top, .tag-list span, .case-summary-card__note, .case-summary-card__index { letter-spacing: 0; text-transform: none; }
+@media (max-width: 820px) { .hero__inner { padding-top: 100px; } }
