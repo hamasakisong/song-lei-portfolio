@@ -10,9 +10,9 @@ it("adds a decorative meteor path to every clickable project card", () => {
 
   const overlay = container.querySelector(".project-card__star-border");
   expect(overlay).toHaveAttribute("aria-hidden", "true");
-  expect(overlay?.querySelectorAll(".project-card__star-rail")).toHaveLength(2);
-  expect(overlay?.querySelector(".project-card__star-rail--bottom span")).toBeInTheDocument();
-  expect(overlay?.querySelector(".project-card__star-rail--top span")).toBeInTheDocument();
+  expect(overlay?.querySelectorAll("rect[pathLength='100']")).toHaveLength(2);
+  expect(overlay?.querySelector(".project-card__edge-light--forward")).toBeInTheDocument();
+  expect(overlay?.querySelector(".project-card__edge-light--reverse")).toBeInTheDocument();
   expect(container.querySelector(".project-card__meteor")).not.toBeInTheDocument();
 
   const card = container.querySelector(".project-card__link");

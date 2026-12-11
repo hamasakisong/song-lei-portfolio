@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { Link, useParams } from "react-router-dom";
 import { findProject, type ProjectRecord } from "../content/projects";
 import { ProjectMedia } from "../components/project/ProjectMedia";
+import { PrototypeLinks } from "../components/project/PrototypeLinks";
 import { Reveal } from "../components/motion/Reveal";
 import { NotFoundPage } from "./NotFoundPage";
 
@@ -62,7 +63,7 @@ function ProjectCasePage({ project }: { project: ProjectRecord }) {
 
 function PortfolioEvidence({ project }: { project: ProjectRecord }) {
   return <div className="portfolio-evidence">
-    {project.evidence.length > 0 && <div className="portfolio-evidence__links">{project.evidence.map((item) => <a key={item.href} href={item.href} target="_blank" rel="noreferrer">{item.label} <span aria-hidden="true">↗</span></a>)}</div>}
+    {project.evidence.length > 0 && <PrototypeLinks items={project.evidence} />}
   </div>;
 }
 

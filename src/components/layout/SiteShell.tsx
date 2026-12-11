@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { VisitorCount } from "./VisitorCount";
+import { GlassButton } from "../liquid-glass/glass-button";
 
 type NavKey = "home" | "work" | "experience" | "about";
 type NavItem = { key: NavKey; label: string; href: string };
@@ -93,10 +94,16 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <footer className="site-footer">
         <div className="container">
           <div className="footer-grid">
-            <h2 className="footer-title">联系我</h2>
+            <div className="footer-contact-heading">
+              <h2 className="footer-title">联系我</h2>
+              <GlassButton asChild size="lg" tint={.1} className="portfolio-glass-button" iconPosition="start"
+                icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></svg>}>
+                <a href="mailto:songlei.work@outlook.com">发送邮件</a>
+              </GlassButton>
+            </div>
             <div className="footer-links">
               <a href="tel:18611760790">宋磊 · 186-1176-0790</a>
-              <a href="mailto:songlei818@sina.com">songlei818@sina.com</a>
+              <a href="mailto:songlei.work@outlook.com">songlei.work@outlook.com</a>
               <Link to="/#work">返回精选案例</Link>
             </div>
           </div>

@@ -1,0 +1,53 @@
+.fox-hero { position: relative; isolation: isolate; overflow: hidden; padding: 142px 0 40px; }
+.fox-hero__aurora { position: absolute; z-index: -1; inset: 0; background: radial-gradient(ellipse at 77% 44%,rgba(155,219,210,.48),transparent 44%),radial-gradient(ellipse at 90% 18%,rgba(182,209,246,.58),transparent 46%); pointer-events: none; }
+.fox-hero__layout { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; column-gap: 16px; }
+.fox-hero__copy { position: relative; z-index: 2; padding: 35px 0 30px; }
+.fox-hero__identity { margin: 0 0 30px; font-size: .98rem; font-weight: 600; color: var(--accent-dark); }
+.fox-hero h1 { margin: 0 0 26px; font-size: clamp(2.1rem,3.65vw,3.35rem); font-weight: 550; line-height: 1.38; letter-spacing: -.045em; }
+.fox-hero__intro { max-width: 32rem; margin: 0; font-size: .98rem; line-height: 1.95; color: var(--muted); }
+.fox-hero__actions { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin-top: 32px; }
+.fox-hero__domains { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 36px; color: var(--muted); font-size: .78rem; }
+.fox-hero__domains span + span::before { content: '/'; padding-right: 20px; opacity: .4; }
+.fox-hero__visual { position: relative; min-width: 0; height: 510px; align-self: center; }
+.fox-hero__character { position: absolute; inset: 24px 12px 34px; pointer-events: none; }
+.fox-hero__character > svg { width: 100%; height: 100%; overflow: hidden; filter: drop-shadow(0 22px 20px rgba(88,118,102,.13)); }
+.fox-hero__ground { position: absolute; bottom: 46px; left: 20%; width: 66%; height: 26px; border-radius: 50%; background: rgba(85,127,112,.13); filter: blur(16px); }
+.fox-hero__note { position: absolute; top: 2px; right: -8px; display: flex; align-items: center; gap: 12px; padding: 16px 20px; border: 1px solid var(--glass-border); border-radius: 22px; background: rgba(255,255,255,.63); backdrop-filter: blur(18px); box-shadow: var(--glass-shadow); transform: rotate(3deg); }
+.fox-hero__note > span { font-size: 1.9rem; color: var(--accent); }
+.fox-hero__note strong { font-size: .86rem; font-weight: 550; }
+.fox-hero__note p { margin: 5px 0 0; color: var(--muted); font-size: .74rem; }
+.fox-hero__character-label { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: .7rem; color: var(--muted); letter-spacing: .04em; }
+.fox-hero__facts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3,1fr); margin-top: 28px; padding: 24px 30px; border: 1px solid var(--glass-border); border-radius: 26px; background: rgba(255,255,255,.48); backdrop-filter: blur(18px); box-shadow: var(--glass-shadow); }
+.fox-hero__facts > div { display: flex; align-items: baseline; justify-content: center; gap: 15px; }
+.fox-hero__facts > div + div { border-left: 1px solid var(--line); }
+.fox-hero__facts strong { font-weight: 550; font-size: 1.6rem; letter-spacing: -.035em; }
+.fox-hero__facts span { color: var(--muted); font-size: .8rem; }
+.fox-hero__scroll { grid-column: 1 / -1; display: flex; justify-content: center; gap: 15px; width: fit-content; margin: 24px auto 0; padding: 8px; font-size: .72rem; color: var(--muted); }
+@media (max-width: 960px) {
+  .fox-hero { padding-top: 118px; }
+  .fox-hero__visual { height: 430px; }
+  .fox-hero__note { right: 0; padding: 12px 15px; }
+  .fox-hero h1 { font-size: clamp(1.85rem,3.65vw,3rem); }
+  .fox-hero__facts { padding: 22px 16px; }
+  .fox-hero__facts > div { gap: 10px; }
+}
+@media (max-width: 700px) {
+  .fox-hero { padding-top: 108px; }
+  .fox-hero__layout { grid-template-columns: minmax(0,1fr); }
+  .fox-hero__copy { padding: 14px 0 0; }
+  .fox-hero__identity { margin-bottom: 22px; font-size: .87rem; }
+  .fox-hero h1 { font-size: clamp(1.75rem,6.6vw,2.7rem); margin-bottom: 20px; }
+  .fox-hero__intro { font-size: .9rem; max-width: 36rem; }
+  .fox-hero__actions { margin-top: 24px; gap: 16px; }
+  .fox-hero__domains { margin-top: 22px; }
+  .fox-hero__visual { height: 360px; width: min(100%,420px); margin: 28px auto 0; }
+  .fox-hero__character { inset: 24px 12px 30px; }
+  .fox-hero__note { top: 0; right: 0; padding: 10px 13px; border-radius: 18px; }
+  .fox-hero__note > span { font-size: 1.4rem; }
+  .fox-hero__note strong { font-size: .77rem; }
+  .fox-hero__note p { font-size: .65rem; }
+  .fox-hero__facts { margin-top: 22px; padding: 18px 8px; }
+  .fox-hero__facts > div { flex-direction: column; align-items: center; gap: 6px; }
+  .fox-hero__facts strong { font-size: 1.3rem; }
+  .fox-hero__facts span { font-size: .65rem; }
+}

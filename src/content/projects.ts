@@ -53,7 +53,7 @@ const projectRecords: ProjectRecord[] = [
     ],
     evidence: [
       { label: "查看 Figma 原型", href: "https://www.figma.com/design/tKmJNmf4myINOLQ4BKAoKy/%E7%94%B5%E5%AD%90%E5%88%B8%E7%B3%BB%E7%BB%9F%E5%90%8E%E5%8F%B0%E7%AE%A1%E7%90%86%E8%A7%86%E8%A7%89%E4%BC%98%E5%8C%96%E5%8E%9F%E5%9E%8B?t=j6DcBBKS1q7Acnc4-0", kind: "figma" },
-      { label: "体验交互原型", href: "/prototypes/coupon-admin/", kind: "document" },
+      { label: "体验交互原型", href: "/prototypes/coupon-admin/index.html", kind: "document" },
     ],
     media: [],
     variant: "case",
@@ -85,7 +85,7 @@ const projectRecords: ProjectRecord[] = [
     evidence: [
       { label: "查看 Figma 原型", href: "https://www.figma.com/design/xNee5bHUV5PO4znAZLTHee/%E5%9B%BD%E5%AF%BF%E5%98%89%E5%9B%AD%E6%94%AF%E4%BB%98%E7%AE%A1%E7%90%86%E7%B3%BB%E7%BB%9F-%E5%AE%8C%E6%95%B4%E6%94%AF%E4%BB%98%E9%97%AD%E7%8E%AF%E5%8E%9F%E5%9E%8B?node-id=3-2&t=j6DcBBKS1q7Acnc4-0", kind: "figma" },
       { label: "查看架构图", href: "https://www.figma.com/board/XW7X2kpoW5wABVaYDnt0bi/%E5%9B%BD%E5%AF%BF%E5%98%89%E5%9B%AD%E6%94%AF%E4%BB%98%E7%AE%A1%E7%90%86%E7%B3%BB%E7%BB%9F%E6%8A%80%E6%9C%AF%E6%9E%B6%E6%9E%84%E5%9B%BE?node-id=0-1&p=f&t=j6DcBBKS1q7Acnc4-0", kind: "document" },
-      { label: "体验交互原型", href: "/prototypes/lifecaregarden-payment/", kind: "document" },
+      { label: "体验交互原型", href: "/prototypes/lifecaregarden-payment/index.html", kind: "document" },
     ],
     media: [],
     variant: "case",
@@ -115,7 +115,7 @@ const projectRecords: ProjectRecord[] = [
     ],
     evidence: [
       { label: "查看 Figma 原型", href: "https://www.figma.com/design/IaruPHcJFLTFxKN93bpLsE", kind: "figma" },
-      { label: "体验交易与收银原型", href: "/prototypes/aggregate-payment/", kind: "document" },
+      { label: "体验交易与收银原型", href: "/prototypes/aggregate-payment/index.html", kind: "document" },
     ],
     media: [
       { src: "/projects/aggregate-payment/prototype-preview.png", alt: "聚合支付平台收银台原型", caption: "原型覆盖多渠道收银台，并可继续体验交易、对账差异、统计和商户查询。" },
@@ -146,7 +146,7 @@ const projectRecords: ProjectRecord[] = [
     ],
     evidence: [
       { label: "查看 Figma 原型", href: "https://www.figma.com/proto/fII6jlGpr8Ox97K3xYZII0/%E6%88%BF%E4%BA%A7%E7%94%A8%E6%88%B7%E4%BF%A1%E6%81%AF%E7%AE%A1%E7%90%86%E7%B3%BB%E7%BB%9F---MVP-%E5%8E%9F%E5%9E%8B?node-id=0-1", kind: "figma" },
-      { label: "体验交互原型", href: "/prototypes/home-information-management/", kind: "document" },
+      { label: "体验交互原型", href: "/prototypes/home-information-management/index.html", kind: "document" },
     ],
     media: [],
     variant: "case",
@@ -176,7 +176,7 @@ const projectRecords: ProjectRecord[] = [
     ],
     evidence: [
       { label: "查看 Figma 原型", href: "https://www.figma.com/design/ixdl9uFmM9FN7C6v1PZdyW", kind: "figma" },
-      { label: "体验交互原型", href: "/prototypes/property-collection/", kind: "document" },
+      { label: "体验交互原型", href: "/prototypes/property-collection/index.html", kind: "document" },
     ],
     media: [],
     variant: "case",
@@ -205,7 +205,7 @@ const projectRecords: ProjectRecord[] = [
     ],
     evidence: [
       { label: "查看 Figma 原型", href: "https://www.figma.com/design/xXhvG3OJnweeuJGMdhbE2E/%E6%97%A5%E6%9C%ACMS%E6%94%B6%E5%8D%95%E4%B8%9A%E5%8A%A1%E7%AE%A1%E7%90%86%E4%B8%8E%E6%B8%85%E7%BB%93%E7%AE%97%E7%B3%BB%E7%BB%9F%EF%BD%9C%E4%BA%A7%E5%93%81%E5%8E%9F%E5%9E%8B?t=j6DcBBKS1q7Acnc4-0", kind: "figma" },
-      { label: "体验交互原型", href: "/prototypes/jpnms-settlement/", kind: "document" },
+      { label: "体验交互原型", href: "/prototypes/jpnms-settlement/index.html", kind: "document" },
     ],
     media: [
       { src: "/projects/jpnms/dashboard.png", alt: "日本MS收单业务管理系统运营看板", caption: "运营看板用于汇总交易、商户与对账状态。" },
@@ -236,7 +236,7 @@ const projectRecords: ProjectRecord[] = [
       { title: "支付异常", detail: "围绕重复请求、结果未知和支付成功未到账，说明原单查询及异常处理方式。" },
     ],
     evidence: [
-      { label: "体验运营后台原型", href: "/prototypes/snappay-admin/", kind: "document" },
+      { label: "体验运营后台原型", href: "/prototypes/snappay-admin/index.html", kind: "document" },
     ],
     media: [
       { src: "/projects/snappay/admin-preview.png", alt: "SnapPay 运营后台交互原型", caption: "运营后台原型以查询表格、行内详情和弹窗承接交易、退款、异常和对账等操作。" },
@@ -267,7 +267,7 @@ const projectRecords: ProjectRecord[] = [
     ],
     evidence: [
       { label: "查看 Figma 原型", href: "https://www.figma.com/design/AqUI9s9AZwMVgKuIHD0lgH?node-id=55-142", kind: "figma" },
-      { label: "体验交互原型", href: "/prototypes/saas-suite/", kind: "document" },
+      { label: "体验交互原型", href: "/prototypes/saas-suite/index.html", kind: "document" },
     ],
     media: [],
     variant: "experience",

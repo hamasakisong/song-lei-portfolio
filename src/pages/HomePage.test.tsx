@@ -12,11 +12,12 @@ it("renders the recruiter-facing homepage hierarchy", () => {
   expect(screen.getByRole("heading", { name: "聚合支付平台" })).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "物业综合缴费系统" })).toBeInTheDocument();
   expect(screen.queryByRole("heading", { name: "收单综合管理 SaaS平台" })).not.toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "查看代表项目" })).toHaveAttribute("href", "/#work");
+  expect(screen.getByRole("button", { name: "查看代表项目" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "查看收单 SaaS 设计" })).toBeInTheDocument();
   expect(screen.getByText("理解现场")).toBeInTheDocument();
   expect(screen.getByText("推动落地")).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "研发工程师" })).toBeInTheDocument();
-  expect(screen.getByRole("heading", { name: "客户档案与交易履约 CRM 系统建设" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "产品经理 / 项目负责人" })).toBeInTheDocument();
   expect(screen.getByText("2021.08 — 2026.08")).toBeInTheDocument();
   expect(screen.getByText("围绕房产客户档案与交易履约，以房号档案关联客户、协议、资料及履约节点，并处理与银行、税务等外部平台的协同。")).toBeInTheDocument();
 });

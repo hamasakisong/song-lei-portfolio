@@ -1,5 +1,13 @@
 import { projects } from "./projects";
 
+it("uses an explicit HTML entry for every local prototype instead of a directory", () => {
+  const links = projects.flatMap(project => project.evidence).filter(item => item.href.startsWith("/prototypes/"));
+  expect(links).toHaveLength(8);
+  for (const link of links) {
+    expect(link.href).toMatch(/\/index\.html$/);
+  }
+});
+
 it("keeps the approved project order", () => {
   expect(projects.map((project) => project.slug)).toEqual([
     "payment",
@@ -28,7 +36,7 @@ it("captures the SnapPay stored-value-card payment lifecycle without overstating
     "开卡入账与异常衔接",
   ]));
   expect(project?.evidence).toEqual(expect.arrayContaining([
-    expect.objectContaining({ href: "/prototypes/snappay-admin/" }),
+    expect.objectContaining({ href: "/prototypes/snappay-admin/index.html" }),
   ]));
 });
 
@@ -44,7 +52,7 @@ it("captures the property-collection system's bill-to-reconciliation workflow", 
   ]));
   expect(project?.evidence).toEqual(expect.arrayContaining([
     expect.objectContaining({ href: "https://www.figma.com/design/ixdl9uFmM9FN7C6v1PZdyW" }),
-    expect.objectContaining({ href: "/prototypes/property-collection/" }),
+    expect.objectContaining({ href: "/prototypes/property-collection/index.html" }),
   ]));
 });
 
@@ -62,7 +70,7 @@ it("captures the aggregate-payment platform's unified transaction lifecycle", ()
   ]));
   expect(project?.evidence).toEqual(expect.arrayContaining([
     expect.objectContaining({ href: "https://www.figma.com/design/IaruPHcJFLTFxKN93bpLsE" }),
-    expect.objectContaining({ href: "/prototypes/aggregate-payment/" }),
+    expect.objectContaining({ href: "/prototypes/aggregate-payment/index.html" }),
   ]));
   expect(project?.evidence.map((item) => item.href)).not.toContain("/prototypes/aggregate-payment/?view=reconciliation");
   expect(project?.outcome).toContain("实现渠道对账文件自动获取、解析入库与交易匹配，仅对异常差异进行人工复核，形成支付与对账闭环");
