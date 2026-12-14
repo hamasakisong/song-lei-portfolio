@@ -237,9 +237,10 @@ const projectRecords: ProjectRecord[] = [
     ],
     evidence: [
       { label: "体验运营后台原型", href: "/prototypes/snappay-admin/index.html", kind: "document" },
+      { label: "查看原版 Figma 原型", href: "https://www.figma.com/design/f0k2oKiWv201rKH9BpUr8e", kind: "figma" },
     ],
     media: [
-      { src: "/projects/snappay/admin-preview.png", alt: "SnapPay 运营后台交互原型", caption: "运营后台原型以查询表格、行内详情和弹窗承接交易、退款、异常和对账等操作。" },
+      { src: "/projects/snappay/admin-preview.png", alt: "SnapPay 早期运营后台原型", caption: "早期界面存档。最新版体验请打开上方运营后台交互原型。" },
     ],
     variant: "case",
   },

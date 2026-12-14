@@ -1,3 +1,119 @@
-<!doctype html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SnapPay · 运营后台交互原型</title><link rel="stylesheet" href="styles.css"></head>
-<body><div id="app"></div><dialog id="modal"></dialog><div id="toast" role="status"></div><script src="access.js"></script><script src="management.js"></script><script src="app.js"></script></body></html>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="SnapPay 预付卡运营后台作品展示。合成数据，无真实资金操作。"><title>SnapPay · 预付卡运营后台｜作品演示</title><style>
+:root{--ink:#243e4f;--muted:#526575;--mid:#40576a;--teal:#006d72;--tint:#e2f2f1;--line:#d6e2e9;--paper:#fff;--bg:#edf4f8;--dark:#102b38}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.65}:focus-visible{outline:3px solid #168f96;outline-offset:3px}button,input,select{min-height:42px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px}
+header.top{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px clamp(14px,3vw,32px);background:#f9fdff;border-bottom:1px solid var(--line)}.brand{display:flex;gap:12px;align-items:center;min-width:0}.brand span.logo{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;color:#fff;background:var(--teal);font-weight:750;flex:none}.brand strong{font-size:19px}.brand small{display:block;color:var(--muted);font-size:12px}.tools{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:4px 8px;background:var(--tint);color:var(--teal);white-space:nowrap}.tag.warn{background:#fff0d8;color:#784900}.tag.plain{background:#edf1f4;color:#425665}.frame{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:calc(100vh - 65px)}.side{padding:18px 14px;background:var(--dark);color:#e9f4f8}.group{margin:17px 0 5px 12px;color:#acc4cf;font-size:12px;font-weight:700}.nav{padding:0;margin:0;list-style:none}.nav button{width:100%;text-align:left;background:transparent;border:0;color:#ecf5fa;padding:8px 12px}.nav button:hover,.nav button[aria-current="page"]{background:#224957}.nav button[aria-current="page"]{box-shadow:inset 3px 0 #64cfcb}.navtoggle{display:none}
+main{min-width:0;max-width:1560px;width:100%;margin-inline:auto;padding:clamp(16px,3vw,40px)}.eyebrow{color:var(--teal);font-weight:700;font-size:12px;letter-spacing:.12em}.headline{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}.headline h1{font-size:clamp(30px,4vw,42px);line-height:1.18;margin:5px 0 7px;letter-spacing:-.03em}.description,.muted{color:var(--muted)}.description{margin:0;max-width:660px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:clamp(14px,2vw,22px);box-shadow:0 6px 24px #20476208;min-width:0;margin-bottom:16px}.panel h2{font-size:17px;margin:0 0 13px}.overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.kpi{margin:0}.kpi b{display:block;font-size:27px;font-variant-numeric:tabular-nums}.kpi span{font-size:13px;color:var(--muted)}.paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.path{height:auto;min-height:72px;display:block;text-align:left;padding:12px;border-color:#c4dadd;background:#f3fafb}.path b,.path small{display:block}.path small{color:var(--muted)}.path:hover{background:var(--tint)}
+.filter{display:grid;grid-template-columns:minmax(120px,1.5fr) minmax(120px,1fr) auto auto;gap:8px;align-items:end;margin:0 0 15px}.filter label{display:grid;gap:4px;min-width:0;color:var(--mid);font-size:13px}.filter :is(input,select){width:100%;min-width:0}.primary{background:var(--teal);border-color:var(--teal);color:white;font-weight:650}.primary:hover{background:#005960}.secondary:hover{background:var(--tint)}.table-scroll{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:11px}.table-scroll:focus-visible{outline-offset:1px}table{border-collapse:collapse;width:100%;min-width:625px;text-align:left;font-size:14px}th,td{padding:11px 13px;border-bottom:1px solid #e4edf2}th{background:#eef7fa;color:var(--mid);white-space:nowrap}tr:last-child td{border-bottom:0}.number{font-variant-numeric:tabular-nums;white-space:nowrap}.rowbtn{min-height:38px}.empty{padding:24px 12px;margin:0;text-align:center;color:var(--muted)}.inline{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.flash{padding:9px 12px;border-radius:9px;background:var(--tint);color:var(--teal);margin:0 0 14px}.notice{min-width:0}.hint{background:#f1f7fa;border-left:3px solid #5cb5b1;padding:10px 12px;border-radius:5px;color:var(--mid)}
+dialog{width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:17px;color:var(--ink);background:white}dialog::backdrop{background:#09233090}.modalhead{display:flex;justify-content:space-between;align-items:start;gap:10px;padding:15px 20px 12px;border-bottom:1px solid var(--line)}.modalhead h2{font-size:20px;margin:0}.modalbody{padding:17px 20px}.detail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}.detail div{background:#f1f7fa;border-radius:9px;padding:8px 10px}.detail dt{font-size:12px;color:var(--muted)}.detail dd{margin:2px 0 0;overflow-wrap:anywhere;font-weight:650}.section-title{font-size:15px;margin:16px 0 6px}.actions{margin-top:13px}.error{color:#922f2f}.pb{padding:4px}
+@media(max-width:970px){.frame{grid-template-columns:minmax(0,1fr)}.navtoggle{display:inline-block}.side{display:none}.side[data-open="true"]{display:block}.side:focus-visible{outline-offset:-2px}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}}
+@media(max-width:540px){.top{flex-wrap:wrap}.brand strong{font-size:17px}.headline{display:block}.headline h1{font-size:30px}.overview{grid-template-columns:1fr;gap:7px}.kpi{display:flex;justify-content:space-between;align-items:center}.kpi b{font-size:21px}.paths{grid-template-columns:1fr}.filter{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.filter label:first-child{grid-column:1/-1}.detail{grid-template-columns:repeat(2,minmax(0,1fr))}.modalbody,.modalhead{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body>
+<header class="top"><div class="brand"><span class="logo" aria-hidden="true">S</span><div><strong>SnapPay</strong><small>预付卡运营后台 · 作品演示</small></div></div><div class="tools"><span class="tag">合成数据 · CAD</span><button class="secondary navtoggle" id="navtoggle" aria-expanded="false" aria-controls="nav">业务导航</button><button class="secondary" id="reset">重置演示</button></div></header>
+<div class="frame"><aside class="side" id="nav"><nav aria-label="业务导航" id="navigation"></nav></aside><main id="main"><div id="content"></div><p class="muted">静态作品演示 · 仅使用示例数据。页面不会连接银行、支付通道或真实后台；刷新将清空本次交互。</p></main></div>
+<dialog id="detail" aria-labelledby="dialogTitle"><div class="modalhead"><div><p class="eyebrow" id="dialogEyebrow"></p><h2 id="dialogTitle"></h2></div><button class="secondary" type="button" id="close">关闭</button></div><div class="modalbody" id="dialogBody"></div></dialog>
+<noscript><p class="panel">启用 JavaScript 后可使用交互演示。</p></noscript>
+<script>
+'use strict';
+const pages={
+ overview:['运营总览','从订单、储值卡余额流水和通道交收，查看预付卡资金在不同环节的状态。'],
+ users:['用户资料','身份账户只记录用户资料和状态，不代表可自由转账的钱包余额。'],
+ bank:['用户银行卡','这里只展示合成银行卡标识、尾号和绑定状态，不输入卡号。'],
+ cards:['用户储值卡与余额','选择储值卡查看余额及退款预留，再带入该卡查询流水。'],
+ ledger:['储值卡余额流水查询','查询指定储值卡的入账、消费和退款，核对发生额与变动后余额。'],
+ orders:['交易订单','付款结果与开卡／充值履约分别展示；消费走卡余额，不混作外部付款。'],
+ refunds:['退款记录','消费退款退回储值卡，购卡／充值退款走原付款方式；待完成的模拟原路退款仍有预留。'],
+ exceptions:['异常处理','付款已确认但尚未入卡时，沿原订单恢复履约，不重新收款。'],
+ accounts:['资金账户余额','核对储值余额负债与全部已入卡、未消费的金额。'],
+ funds:['通道资金交收','通道应收不等于银行到账；分别查看待交收和已确认到账。'],
+ recon:['通道对账','批次导入结果和差异处理状态分开显示。此演示仅查看差异，不改账。']
+};
+const groups=[['工作台',['overview']],['用户与银行卡',['users','bank']],['卡片管理',['cards','ledger']],['交易管理',['orders','refunds','exceptions']],['账务会计管理',['accounts','funds']],['清结算管理',['recon']]];
+const fixture={
+ cards:[{id:'DEMO-CARD-01',user:'演示用户甲',merchant:'示例生活馆',opening:100},{id:'DEMO-CARD-02',user:'演示用户乙',merchant:'示例咖啡馆',opening:20}],
+ orders:[
+ {id:'DEMO-ORDER-03',type:'消费',card:'DEMO-CARD-01',amount:40,pay:'不涉及外部付款',fulfill:'已消费',state:'已完成',refunded:10},
+ {id:'DEMO-ORDER-02',type:'充值',card:'DEMO-CARD-02',amount:80,pay:'付款成功',fulfill:'待恢复入卡',state:'待恢复',refunded:0},
+ {id:'DEMO-ORDER-01',type:'购卡',card:'DEMO-CARD-01',amount:100,pay:'付款成功',fulfill:'已开卡入账',state:'已完成',refunded:0}],
+ ledger:[
+ {id:'DEMO-LEDGER-01',card:'DEMO-CARD-01',order:'DEMO-ORDER-01',type:'购卡入账',delta:100,balance:100},
+ {id:'DEMO-LEDGER-02',card:'DEMO-CARD-01',order:'DEMO-ORDER-03',type:'消费扣款',delta:-40,balance:60},
+ {id:'DEMO-LEDGER-03',card:'DEMO-CARD-01',order:'DEMO-ORDER-03',type:'消费退款',delta:10,balance:70},
+ {id:'DEMO-LEDGER-04',card:'DEMO-CARD-02',order:'DEMO-OPENING-02',type:'示例期初',delta:20,balance:20}],
+ refunds:[{id:'DEMO-REFUND-01',order:'DEMO-ORDER-03',card:'DEMO-CARD-01',amount:10,type:'消费退款',state:'已完成'}]
+};
+let state=structuredClone(fixture),page='overview',filters={},toast='',returnTo=null;
+const D=document,content=D.getElementById('content'),dialog=D.getElementById('detail'),body=D.getElementById('dialogBody');
+const e=v=>String(v??'—').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+const fmt=v=>new Intl.NumberFormat('zh-CN',{style:'currency',currency:'CAD',currencyDisplay:'code'}).format(v??0);
+const cardOf=id=>state.cards.find(x=>x.id===id);
+const balance=id=>state.ledger.filter(x=>x.card===id).at(-1)?.balance??0;
+const badge=t=>'<span class="tag '+(['待恢复','待交收','有差异'].includes(t)?'warn':t.includes('不涉及')?'plain':'')+'">'+e(t)+'</span>';
+function btn(text,kind,value,extra=''){return '<button type="button" class="secondary rowbtn '+extra+'" data-'+kind+'="'+e(value)+'">'+e(text)+'</button>'}
+function dl(rows){return '<dl class="detail">'+rows.map(([k,v])=>'<div><dt>'+e(k)+'</dt><dd>'+e(v)+'</dd></div>').join('')+'</dl>'}
+function table(label,headers,rows){return rows.length?'<div class="table-scroll" tabindex="0" role="region" aria-label="'+e(label)+'"><table><thead><tr>'+headers.map(x=>'<th scope="col">'+e(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p class="empty">暂无符合条件的记录</p>'}
+function setPage(next,pre={}){if(!(next in pages))return;if(dialog.open)dialog.close();page=next;filters={...pre};toast='';render(true);document.getElementById('nav').dataset.open='false';document.getElementById('navtoggle').setAttribute('aria-expanded','false')}
+function render(focus=false){
+ D.getElementById('navigation').innerHTML=groups.map(([group,ids])=>'<p class="group">'+e(group)+'</p><ul class="nav">'+ids.map(id=>'<li><button type="button" data-page="'+id+'"'+(id===page?' aria-current="page"':'')+'>'+pages[id][0]+'</button></li>').join('')+'</ul>').join('');
+ content.innerHTML='<div class="headline"><div><div class="eyebrow">SNAPPAY / STORED VALUE OPERATIONS</div><h1 id="pageTitle" tabindex="-1">'+pages[page][0]+'</h1><p class="description">'+pages[page][1]+'</p></div></div><div role="status" class="notice">'+(toast?'<p class="flash">'+e(toast)+'</p>':'')+'</div>'+renderPage();
+ if(focus)D.getElementById('pageTitle').focus();
+}
+function controls({label='订单号、卡号或商户',states=[]}={}){return '<form class="filter" id="filters"><label>'+label+'<input name="q" maxlength="64" value="'+e(filters.q??'')+'" placeholder="输入编号或关键词"></label><label>状态<select name="st"><option value="">全部状态</option>'+states.map(s=>'<option'+(filters.st===s?' selected':'')+'>'+e(s)+'</option>').join('')+'</select></label><button class="primary">查询</button><button type="button" class="secondary" data-clear="">清空</button></form>'}
+function matches(xs,get){const q=(filters.q??'').trim().toLowerCase();return xs.filter(x=>(!filters.st||x.state===filters.st)&&(!q||get(x).toLowerCase().includes(q)))}
+function renderPage(){
+ let rows;
+ if(page==='overview'){
+  const total=state.cards.reduce((n,c)=>n+balance(c.id),0),exceptions=state.orders.filter(x=>x.state==='待恢复').length;
+  return '<div class="overview"><div class="panel kpi"><span>总储值卡余额</span><b>'+fmt(total)+'</b></div><div class="panel kpi"><span>示例交易订单</span><b>'+state.orders.length+' 笔</b></div><div class="panel kpi"><span>待恢复履约</span><b>'+exceptions+' 笔</b></div></div><section class="panel"><h2>从一条路径开始</h2><div class="paths">'+[['users','用户 → 储值卡 → 余额流水','追踪 +100、−40、+10，核对最后的卡余额。'],['orders','消费 → 部分退款','按原消费单模拟退款，检查可退上限。'],['exceptions','付款成功 → 恢复入卡','验证恢复不再次收款。'],['funds','通道应收 → 交收结果','对比待交收款与已确认到账。']].map(([p,t,s])=>'<button type="button" class="path" data-page="'+p+'"><b>'+t+'</b><small>'+s+'</small></button>').join('')+'</div></section>';
+ }
+ if(page==='users'){rows=matches(state.cards,c=>c.user+' '+c.id+' '+c.merchant);return '<section class="panel"><h2>用户资料查询</h2>'+controls({label:'用户或关联卡'})+table('用户资料',['用户','状态','所属商户','关联操作'],rows.map(c=>[e(c.user),badge('正常'),e(c.merchant),btn('查看储值卡','cardjump',c.id)]))+'</section>'}
+ if(page==='bank')return '<section class="panel"><h2>银行卡绑定关系</h2>'+table('银行卡绑定关系',['绑定标识','用户','合成尾号','状态'],[['DEMO-BINDING-A','演示用户甲','•••• 0420',badge('已绑定')],['DEMO-BINDING-B','演示用户乙','•••• 0815',badge('已解绑')]])+'<p class="muted">绑定记录与储值卡持有关系独立；绑定不等于扣款。</p></section>';
+ if(page==='cards'){rows=matches(state.cards,c=>c.id+' '+c.user+' '+c.merchant);return '<section class="panel"><h2>储值卡列表</h2>'+controls({label:'卡号、用户或商户'})+table('储值卡列表',['储值卡','持有人','归属商户','余额','操作'],rows.map(c=>[e(c.id),e(c.user),e(c.merchant),fmt(balance(c.id)),btn('查看卡片','card',c.id)+' '+btn('余额流水','ledger',c.id)]))+'</section>'}
+ if(page==='ledger'){rows=matches(state.ledger,r=>r.card+' '+r.order+' '+cardOf(r.card).merchant);return '<section class="panel"><h2>余额流水</h2>'+controls({label:'储值卡号或原订单号'})+table('余额流水',['卡号','业务订单','变动类型','发生额','变动后余额'],rows.map(r=>[e(r.card),e(r.order),e(r.type),(r.delta>0?'+':'')+fmt(r.delta),fmt(r.balance)]))+'</section>'}
+ if(page==='orders'||page==='exceptions'){rows=matches(state.orders.filter(o=>page==='orders'||o.state==='待恢复'),o=>o.id+' '+o.card+' '+cardOf(o.card).merchant);return '<section class="panel"><h2>'+(page==='orders'?'订单查询':'待恢复履约')+'</h2>'+controls({states:['已完成','待恢复']})+table('交易订单',['业务订单','类型','金额','付款结果','履约结果','操作'],rows.map(o=>[e(o.id),e(o.type),fmt(o.amount),badge(o.pay),badge(o.fulfill),btn('查看详情','order',o.id)]))+'</section>'}
+ if(page==='refunds'){rows=matches(state.refunds,r=>r.id+' '+r.order+' '+r.card);return '<section class="panel"><h2>退款查询</h2>'+controls({label:'退款单、原订单或卡号',states:['已完成','待完成']})+table('退款记录',['退款单号','原订单','退款去向','金额','状态','操作'],rows.map(r=>[e(r.id),e(r.order),r.type==='消费退款'?'退回储值卡':'原路退回',fmt(r.amount),badge(r.state),btn('查看详情','refund',r.id)]))+'</section>'}
+ if(page==='accounts')return '<section class="panel"><h2>资金账户核对</h2>'+dl([['余额负债',fmt(state.cards.reduce((a,c)=>a+balance(c.id),0))],['待入卡款',fmt(state.orders.filter(x=>x.state==='待恢复').reduce((a,o)=>a+o.amount,0))],['范围','示例商户']])+table('资金账户',['账户','业务含义','核对提示'],[['已收未入卡款','付款确认而履约未入卡','与待恢复订单核对'],['储值余额负债','已入卡但尚未消费的资金','与储值卡余额流水核对']])+'</section>';
+ if(page==='funds')return '<section class="panel"><h2>通道资金交收</h2>'+table('通道交收',['交收编号','通道应收','银行到账','状态','操作'],[['DEMO-FUNDS-01',fmt(80),'—',badge('待交收'),btn('查看详情','fund','pending')],['DEMO-FUNDS-02',fmt(100),fmt(100),badge('已到账'),btn('查看详情','fund','done')]])+'</section>';
+ if(page==='recon')return '<section class="panel"><h2>对账批次</h2>'+table('通道对账',['批次','批次状态','未处理差异','操作'],[['DEMO-BATCH-01',badge('比对完成'),badge('有差异'),btn('查看差异','diff','1')]])+'</section>';
+}
+function modal(title,sub,markup){
+ returnTo=D.activeElement;D.getElementById('dialogTitle').textContent=title;D.getElementById('dialogEyebrow').textContent=sub;body.innerHTML=markup;
+ if(!dialog.open)dialog.showModal();D.getElementById('close').focus();
+}
+function orderDetails(o){
+ const left=o.amount-o.refunded;
+ let actions='';
+ if(o.type==='消费'&&left>0)actions='<h3 class="section-title">模拟消费退款</h3><p class="hint">仅将指定金额退回原储值卡，本次不会请求支付通道。</p><form id="refundForm" data-id="'+e(o.id)+'"><label>退款金额（CAD） <input name="amount" type="text" pattern="[0-9]+([.][0-9]{1,2})?" inputmode="decimal" required autocomplete="off"></label><div class="actions"><button class="primary">确认模拟退款</button></div><p class="error" id="refundError" role="alert"></p></form>';
+ if(o.state==='待恢复')actions='<p class="hint">原付款已经确认。只沿原订单入卡，不再发起外部扣款。</p><button class="primary" type="button" data-recover="'+e(o.id)+'">模拟恢复入卡</button>';
+ modal(o.id,'订单详情',dl([['订单类型',o.type],['订单金额',fmt(o.amount)],['储值卡',o.card],['外部付款',o.pay],['履约',o.fulfill],['已退',fmt(o.refunded)],['本单可退',o.type==='消费'?fmt(left):'此演示不执行原路退款']])+actions)
+}
+function postLedger(o,type,delta){state.ledger.push({id:'DEMO-LEDGER-'+String(state.ledger.length+1).padStart(2,'0'),card:o.card,order:o.id,type,delta,balance:Math.round((balance(o.card)+delta)*100)/100})}
+function complete(message){dialog.close();toast=message;render(true)}
+D.addEventListener('click',ev=>{
+ const b=ev.target.closest('button'); if(!b)return;
+ if(b.id==='close'){dialog.close();return}
+ if(b.id==='navtoggle'){let on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(on));D.getElementById('nav').dataset.open=String(on);return}
+ if(b.id==='reset'){state=structuredClone(fixture);setPage('overview');toast='已恢复初始演示数据。';render(true);return}
+ const d=b.dataset;
+ if(d.page)setPage(d.page);
+ if('clear' in d){filters={};render(true)}
+ if(d.cardjump)setPage('cards',{q:d.cardjump});
+ if(d.ledger)setPage('ledger',{q:d.ledger});
+ if(d.card){const c=cardOf(d.card);modal(c.id,'储值卡详情',dl([['持有人',c.user],['归属商户',c.merchant],['卡余额',fmt(balance(c.id))],['退款预留',fmt(0)]])+btn('查看余额流水','ledger',c.id))}
+ if(d.order){const o=state.orders.find(x=>x.id===d.order);if(o)orderDetails(o)}
+ if(d.refund){const r=state.refunds.find(x=>x.id===d.refund);if(r)modal(r.id,'退款详情',dl([['原业务订单',r.order],['退款金额',fmt(r.amount)],['去向',r.type==='消费退款'?'原储值卡':'原付款方式'],['退款状态',r.state],['储值卡',r.card]]))}
+ if(d.recover){const o=state.orders.find(x=>x.id===d.recover);if(o&&o.state==='待恢复'){postLedger(o,'原单恢复入卡',o.amount);o.fulfill='已恢复入卡';o.state='已完成';complete('已沿原订单恢复入卡，未再次收款。')}}
+ if(d.fund){const pending=d.fund==='pending';modal(pending?'DEMO-FUNDS-01':'DEMO-FUNDS-02','通道交收详情',dl([['通道应收',fmt(pending?80:100)],['银行到账',pending?'尚未确认':fmt(100)],['状态',pending?'待交收':'已到账']])+'<p class="hint">通道付款成功不等于银行到账；仅在确认交收后记入到账金额。</p>')}
+ if(d.diff)modal('DEMO-BATCH-01','对账差异详情',dl([['比对状态','已完成'],['差异类型','金额不一致'],['系统记录',fmt(100)],['模拟通道账单',fmt(90)],['差异金额',fmt(10)],['处理状态','待核对']])+'<p class="muted">只展示差异，不在作品演示中执行调账。</p>');
+});
+D.addEventListener('submit',ev=>{
+ const f=ev.target;if(f.id==='filters'){ev.preventDefault();const data=new FormData(f);filters={q:String(data.get('q')??''),st:String(data.get('st')??'')};render(true)}
+ if(f.id!=='refundForm')return;ev.preventDefault();const o=state.orders.find(x=>x.id===f.dataset.id);if(!o||o.type!=='消费')return;
+ const value=String(new FormData(f).get('amount')??'').trim(),amount=Number(value),cents=Math.round(amount*100);
+ if(!/^[0-9]+(?:\.[0-9]{1,2})?$/.test(value)||!Number.isFinite(amount)||cents<=0||cents>Math.round((o.amount-o.refunded)*100)){D.getElementById('refundError').textContent='请输入大于 0 且不超过本单剩余可退金额的数值。';return}
+ o.refunded=(Math.round(o.refunded*100)+cents)/100;postLedger(o,'消费退款',amount);
+ state.refunds.unshift({id:'DEMO-REFUND-'+String(state.refunds.length+1).padStart(2,'0'),order:o.id,card:o.card,amount,type:'消费退款',state:'已完成'});complete('模拟消费退款 '+fmt(amount)+' 已退回原储值卡。')
+});
+dialog.addEventListener('close',()=>{if(returnTo?.isConnected)returnTo.focus();returnTo=null});
+render();
+</script></body></html>
