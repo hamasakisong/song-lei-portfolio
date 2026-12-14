@@ -1,584 +1,165 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>国寿嘉园统一支付平台 - 交互原型</title>
-  <style>
-    :root {
-      --bg: #f3f5f7;
-      --surface: #fff;
-      --surface-soft: #f8f9fb;
-      --line: #d9dee5;
-      --text: #202832;
-      --muted: #677282;
-      --brand: #8d2332;
-      --brand-dark: #681824;
-      --nav: #27313d;
-      --green: #247447;
-      --green-bg: #e9f5ee;
-      --amber: #9a5d08;
-      --amber-bg: #fff4d8;
-      --red: #ad2e24;
-      --red-bg: #fcebea;
-      --blue: #2166a5;
-      --blue-bg: #eaf2fb;
-      --shadow: 0 8px 24px rgba(24, 35, 48, .12);
-    }
-
-    * { box-sizing: border-box; }
-    html, body { margin: 0; min-height: 100%; }
-    body {
-      color: var(--text);
-      background: var(--bg);
-      font: 14px/1.5 "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
-    }
-    button, input, select, textarea { font: inherit; }
-    button { cursor: pointer; }
-    .hidden { display: none !important; }
-
-    .login-screen {
-      min-height: 100vh;
-      display: grid;
-      grid-template-columns: minmax(360px, 42%) 1fr;
-      background: #eef1f4;
-    }
-    .login-panel {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 64px clamp(40px, 7vw, 110px);
-      background: #fff;
-      border-right: 1px solid var(--line);
-    }
-    .brand-mark {
-      width: 42px;
-      height: 42px;
-      display: grid;
-      place-items: center;
-      margin-bottom: 22px;
-      color: #fff;
-      background: var(--brand);
-      font-size: 22px;
-      font-weight: 700;
-      border-radius: 4px;
-    }
-    .login-panel h1 { margin: 0; font-size: 28px; }
-    .login-panel .subtitle { margin: 8px 0 30px; color: var(--muted); }
-    .login-form { width: min(100%, 390px); }
-    .field { display: grid; gap: 6px; }
-    .field + .field { margin-top: 14px; }
-    label { color: #485462; font-size: 13px; font-weight: 600; }
-    input, select, textarea {
-      width: 100%;
-      border: 1px solid #cbd2da;
-      border-radius: 4px;
-      background: #fff;
-      color: var(--text);
-      padding: 9px 11px;
-      outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(141, 35, 50, .09); }
-    textarea { min-height: 86px; resize: vertical; }
-    .login-error { min-height: 22px; margin-top: 8px; color: var(--red); font-size: 13px; }
-    .login-visual {
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      align-items: flex-end;
-      padding: 8vh 7vw;
-      color: #fff;
-      background:
-        linear-gradient(135deg, rgba(39,49,61,.94), rgba(104,24,36,.9)),
-        repeating-linear-gradient(0deg, transparent, transparent 46px, rgba(255,255,255,.035) 47px),
-        repeating-linear-gradient(90deg, transparent, transparent 46px, rgba(255,255,255,.035) 47px);
-    }
-    .login-visual h2 { max-width: 650px; margin: 0 0 16px; font-size: clamp(30px, 4vw, 54px); line-height: 1.18; }
-    .login-visual p { max-width: 650px; margin: 0; color: #e6d9dc; font-size: 16px; }
-
-    .btn {
-      min-height: 36px;
-      padding: 7px 14px;
-      border: 1px solid #c8cfd7;
-      border-radius: 4px;
-      color: #35404d;
-      background: #fff;
-      font-weight: 600;
-    }
-    .btn:hover { background: #f4f6f8; }
-    .btn.primary { border-color: var(--brand); background: var(--brand); color: #fff; }
-    .btn.primary:hover { background: var(--brand-dark); }
-    .btn.danger { border-color: var(--red); color: var(--red); }
-    .btn.block { width: 100%; margin-top: 18px; }
-    .btn.link { min-height: auto; padding: 0; border: 0; color: var(--blue); background: transparent; }
-    .btn.link + .btn.link { margin-left: 12px; }
-    .btn:disabled { cursor: not-allowed; opacity: .52; }
-
-    .app-shell { min-height: 100vh; display: grid; grid-template-rows: 56px 1fr; }
-    .topbar {
-      z-index: 5;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 22px;
-      color: #fff;
-      background: #3b1118;
-      border-bottom: 3px solid var(--brand);
-    }
-    .topbar-brand { display: flex; gap: 12px; align-items: center; font-size: 17px; font-weight: 700; }
-    .topbar-logo { width: 28px; height: 28px; display: grid; place-items: center; background: var(--brand); border-radius: 3px; }
-    .operator { display: flex; gap: 16px; align-items: center; color: #f2dce0; font-size: 13px; }
-    .operator button { padding: 4px 8px; border: 0; color: #fff; background: transparent; }
-
-    .workspace { display: grid; grid-template-columns: 216px minmax(0, 1fr); min-height: calc(100vh - 56px); }
-    .sidebar { padding: 12px 0; background: var(--nav); color: #e4e9ef; }
-    .nav-caption { padding: 8px 20px; color: #98a6b5; font-size: 12px; }
-    .nav-item {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      padding: 10px 20px;
-      border: 0;
-      border-left: 3px solid transparent;
-      color: #dfe5ec;
-      background: transparent;
-      text-align: left;
-    }
-    .nav-item:hover, .nav-item.active { border-left-color: #d7a1aa; background: rgba(255,255,255,.08); color: #fff; }
-    .nav-icon { width: 20px; color: #b8c3cf; text-align: center; font-weight: 700; }
-
-    main { min-width: 0; padding: 22px 26px 38px; }
-    .page { display: none; }
-    .page.active { display: block; }
-    .page-head { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; margin-bottom: 18px; }
-    .breadcrumb { margin-bottom: 4px; color: var(--muted); font-size: 12px; }
-    h1 { margin: 0; font-size: 23px; }
-    h2 { margin: 0; font-size: 16px; }
-    .page-note { color: var(--muted); font-size: 13px; }
-
-    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .metric { padding: 18px; border: 1px solid var(--line); border-top: 3px solid #8a96a3; background: var(--surface); }
-    .metric:nth-child(1) { border-top-color: var(--brand); }
-    .metric:nth-child(2) { border-top-color: var(--blue); }
-    .metric:nth-child(3) { border-top-color: var(--green); }
-    .metric:nth-child(4) { border-top-color: var(--amber); }
-    .metric-label { color: var(--muted); font-size: 13px; }
-    .metric-value { margin-top: 5px; font-size: 25px; font-weight: 700; }
-    .metric-sub { margin-top: 3px; color: #8a94a1; font-size: 12px; }
-
-    .panel { margin-bottom: 16px; border: 1px solid var(--line); background: var(--surface); }
-    .panel-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; border-bottom: 1px solid var(--line); background: var(--surface-soft); }
-    .panel-body { padding: 15px; }
-    .quick-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-    .quick-action { min-height: 86px; padding: 14px; border: 1px solid var(--line); border-radius: 4px; background: #fff; text-align: left; }
-    .quick-action:hover { border-color: var(--brand); background: #fffafb; }
-    .quick-action strong { display: block; margin-bottom: 7px; color: var(--text); }
-    .quick-action span { color: var(--muted); font-size: 12px; }
-
-    .filters { display: grid; grid-template-columns: repeat(4, minmax(150px, 1fr)); gap: 12px; align-items: end; }
-    .filter-actions { display: flex; gap: 8px; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; white-space: nowrap; }
-    th, td { padding: 11px 12px; border-bottom: 1px solid #e5e9ee; text-align: left; }
-    th { color: #4f5b68; background: #fafbfc; font-size: 12px; font-weight: 700; }
-    tbody tr:hover { background: #fbfcfd; }
-    tbody tr:last-child td { border-bottom: 0; }
-    .empty { padding: 34px; color: var(--muted); text-align: center; }
-
-    .tag { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px; border-radius: 3px; font-size: 12px; font-weight: 700; }
-    .tag.success { color: var(--green); background: var(--green-bg); }
-    .tag.waiting { color: var(--amber); background: var(--amber-bg); }
-    .tag.failed { color: var(--red); background: var(--red-bg); }
-    .tag.info { color: var(--blue); background: var(--blue-bg); }
-    .tag.neutral { color: #56616e; background: #edf0f3; }
-
-    .detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .detail-item { min-height: 70px; padding: 12px 15px; border-right: 1px solid #e5e9ee; border-bottom: 1px solid #e5e9ee; }
-    .detail-item:nth-child(3n) { border-right: 0; }
-    .detail-label { margin-bottom: 5px; color: var(--muted); font-size: 12px; }
-    .detail-value { overflow-wrap: anywhere; font-weight: 600; }
-
-    .prototype-banner { margin-bottom: 16px; padding: 10px 13px; border-left: 4px solid var(--blue); background: var(--blue-bg); color: #315a7d; font-size: 13px; }
-    .toast {
-      position: fixed;
-      z-index: 30;
-      right: 24px;
-      top: 72px;
-      max-width: 360px;
-      padding: 11px 15px;
-      color: #fff;
-      background: #24313d;
-      box-shadow: var(--shadow);
-      border-radius: 4px;
-      opacity: 0;
-      transform: translateY(-8px);
-      pointer-events: none;
-      transition: .2s ease;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-
-    .modal-mask { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(15,23,32,.52); }
-    .modal { width: min(720px, 100%); max-height: 90vh; overflow: auto; background: #fff; box-shadow: var(--shadow); border-radius: 5px; }
-    .modal-head, .modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; }
-    .modal-head { border-bottom: 1px solid var(--line); }
-    .modal-body { padding: 18px; }
-    .modal-foot { border-top: 1px solid var(--line); justify-content: flex-end; }
-    .close { width: 32px; height: 32px; border: 0; background: transparent; color: var(--muted); font-size: 22px; }
-
-    @media (max-width: 1050px) {
-      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 720px) {
-      .login-screen { grid-template-columns: 1fr; }
-      .login-visual { display: none; }
-      .workspace { grid-template-columns: 62px minmax(0, 1fr); }
-      .sidebar { overflow: hidden; }
-      .nav-caption, .nav-label { display: none; }
-      .nav-item { justify-content: center; padding: 12px 0; }
-      main { padding: 16px 12px 28px; }
-      .topbar { padding: 0 12px; }
-      .topbar-brand span:last-child, .operator span { display: none; }
-      .metrics, .filters, .quick-grid, .detail-grid { grid-template-columns: 1fr; }
-      .detail-item, .detail-item:nth-child(3n) { border-right: 0; }
-      .page-head { display: block; }
-      .page-head .page-note { margin-top: 6px; }
-    }
-  </style>
-</head>
-<body>
-  <section id="loginScreen" class="login-screen">
-    <div class="login-panel">
-      <div class="brand-mark">寿</div>
-      <h1>国寿嘉园统一支付平台</h1>
-      <p class="subtitle">商户门户 · HTML 交互原型</p>
-      <form id="loginForm" class="login-form">
-        <div class="field"><label for="operatorCode">操作员编号</label><input id="operatorCode" value="OP1001" autocomplete="username"></div>
-        <div class="field"><label for="password">登录密码</label><input id="password" type="password" value="demo123" autocomplete="current-password"></div>
-        <div class="field"><label for="captcha">验证码</label><input id="captcha" value="8888" inputmode="numeric"></div>
-        <div id="loginError" class="login-error" aria-live="polite"></div>
-        <button class="btn primary block" type="submit">登录系统</button>
-      </form>
-    </div>
-    <div class="login-visual">
-      <div>
-        <h2>让每一笔支付状态清晰、异常可恢复、操作可追溯</h2>
-        <p>覆盖交易、退款、商户通知、对账差错与操作审计的一期商户后台闭环。</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="appShell" class="app-shell hidden">
-    <header class="topbar">
-      <div class="topbar-brand"><span class="topbar-logo">寿</span><span>国寿嘉园统一支付平台</span></div>
-      <div class="operator"><span>示例商户 · OP1001</span><button id="logoutBtn" type="button">退出</button></div>
-    </header>
-    <div class="workspace">
-      <aside class="sidebar">
-        <div class="nav-caption">商户工作台</div>
-        <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><span class="nav-label">首页总览</span></button>
-        <button class="nav-item" data-page="trades"><span class="nav-icon">交</span><span class="nav-label">交易查询</span></button>
-        <button class="nav-item" data-page="refunds"><span class="nav-icon">退</span><span class="nav-label">退款查询</span></button>
-        <button class="nav-item" data-page="notifies"><span class="nav-icon">知</span><span class="nav-label">通知管理</span></button>
-        <button class="nav-item" data-page="reconcile"><span class="nav-icon">账</span><span class="nav-label">对账查询</span></button>
-        <button class="nav-item" data-page="logs"><span class="nav-icon">录</span><span class="nav-label">操作日志</span></button>
-        <button class="nav-item" data-page="check"><span class="nav-icon">检</span><span class="nav-label">系统检查</span></button>
-      </aside>
-      <main>
-        <div class="prototype-banner">交互原型：数据仅保存在当前浏览器内存中，刷新页面即可恢复初始示例状态。</div>
-
-        <section id="page-home" class="page active">
-          <div class="page-head"><div><div class="breadcrumb">商户工作台 / 首页</div><h1>经营概览</h1></div><div class="page-note">数据日期：2026-07-10</div></div>
-          <div class="metrics">
-            <div class="metric"><div class="metric-label">交易金额</div><div class="metric-value">¥1,398.00</div><div class="metric-sub">今日成功交易</div></div>
-            <div class="metric"><div class="metric-label">交易笔数</div><div class="metric-value">3</div><div class="metric-sub">含处理中 1 笔</div></div>
-            <div class="metric"><div class="metric-label">退款笔数</div><div id="homeRefundCount" class="metric-value">1</div><div class="metric-sub">交互退款示例</div></div>
-            <div class="metric"><div class="metric-label">待处理事项</div><div id="homePendingCount" class="metric-value">2</div><div class="metric-sub">通知与对账差错</div></div>
-          </div>
-          <div class="panel">
-            <div class="panel-head"><h2>常用功能</h2></div>
-            <div class="panel-body quick-grid">
-              <button class="quick-action" data-go="trades"><strong>交易查询</strong><span>查询订单、流水和退款记录</span></button>
-              <button class="quick-action" data-go="refunds"><strong>退款查询</strong><span>跟踪退款状态和金额</span></button>
-              <button class="quick-action" data-go="notifies"><strong>通知补偿</strong><span>处理待通知和失败记录</span></button>
-              <button class="quick-action" data-go="reconcile"><strong>对账差错</strong><span>核对本地与通道数据</span></button>
-              <button class="quick-action" data-go="logs"><strong>操作审计</strong><span>追溯关键后台动作</span></button>
-            </div>
-          </div>
-          <div class="panel">
-            <div class="panel-head"><h2>今日业务动态</h2></div>
-            <div class="table-wrap"><table><thead><tr><th>时间</th><th>业务</th><th>内容</th><th>结果</th></tr></thead><tbody id="homeEvents"></tbody></table></div>
-          </div>
-        </section>
-
-        <section id="page-trades" class="page">
-          <div class="page-head"><div><div class="breadcrumb">交易管理 / 交易查询</div><h1>交易查询</h1></div><div class="page-note">订单是退款、通知和对账处理的主线</div></div>
-          <div class="panel"><div class="panel-body filters">
-            <div class="field"><label>交易日期</label><input id="tradeDate" value="20260710"></div>
-            <div class="field"><label>商户订单号</label><input id="tradeOrderNo" placeholder="请输入订单号"></div>
-            <div class="field"><label>订单状态</label><select id="tradeStatus"><option value="">全部</option><option value="SUCCESS">成功</option><option value="PROCESSING">处理中</option><option value="PART_REFUNDED">部分退款</option><option value="REFUNDED">已退款</option></select></div>
-            <div class="filter-actions"><button id="tradeSearch" class="btn primary">查询</button><button id="tradeReset" class="btn">重置</button></div>
-          </div></div>
-          <div class="panel"><div class="panel-head"><h2>交易列表</h2><span id="tradeResultCount" class="page-note"></span></div><div class="table-wrap"><table><thead><tr><th>平台订单号</th><th>商户订单号</th><th>金额</th><th>支付方式</th><th>订单状态</th><th>可退金额</th><th>操作</th></tr></thead><tbody id="tradeRows"></tbody></table></div></div>
-        </section>
-
-        <section id="page-refunds" class="page">
-          <div class="page-head"><div><div class="breadcrumb">退款管理 / 退款查询</div><h1>退款查询</h1></div><div class="page-note">退款申请请从交易详情进入</div></div>
-          <div class="panel"><div class="panel-body filters">
-            <div class="field"><label>退款日期</label><input value="20260710"></div>
-            <div class="field"><label>退款单号</label><input id="refundNoFilter" placeholder="请输入退款单号"></div>
-            <div class="field"><label>退款状态</label><select><option>全部</option><option>成功</option></select></div>
-            <div class="filter-actions"><button id="refundSearch" class="btn primary">查询</button><button class="btn" data-action="reset-refund">重置</button></div>
-          </div></div>
-          <div class="panel"><div class="panel-head"><h2>退款记录</h2><span id="refundResultCount" class="page-note"></span></div><div class="table-wrap"><table><thead><tr><th>退款单号</th><th>平台订单号</th><th>退款金额</th><th>原因</th><th>状态</th><th>退款时间</th><th>操作</th></tr></thead><tbody id="refundRows"></tbody></table></div></div>
-        </section>
-
-        <section id="page-notifies" class="page">
-          <div class="page-head"><div><div class="breadcrumb">通知管理 / 通知记录</div><h1>商户通知记录</h1></div><div class="page-note">当前仅展示本地补偿流程，不发送真实 HTTP 请求</div></div>
-          <div class="panel"><div class="panel-body filters">
-            <div class="field"><label>通知日期</label><input value="20260710"></div>
-            <div class="field"><label>通知编号</label><input id="notifyNoFilter" placeholder="请输入通知编号"></div>
-            <div class="field"><label>通知状态</label><select id="notifyStatus"><option value="">全部</option><option value="WAITING">待通知</option><option value="FAILED">失败</option><option value="SUCCESS">成功</option></select></div>
-            <div class="filter-actions"><button id="notifySearch" class="btn primary">查询</button><button class="btn" data-action="reset-notify">重置</button></div>
-          </div></div>
-          <div class="panel"><div class="panel-head"><h2>通知列表</h2><span id="notifyResultCount" class="page-note"></span></div><div class="table-wrap"><table><thead><tr><th>通知编号</th><th>业务类型</th><th>业务单号</th><th>状态</th><th>重试次数</th><th>下次重试时间</th><th>操作</th></tr></thead><tbody id="notifyRows"></tbody></table></div></div>
-        </section>
-
-        <section id="page-reconcile" class="page">
-          <div class="page-head"><div><div class="breadcrumb">对账管理 / 对账批次</div><h1>对账批次查询</h1></div><div class="page-note">示例结果查询，不包含真实文件下载与解析</div></div>
-          <div class="panel"><div class="panel-body filters">
-            <div class="field"><label>对账日期</label><input value="20260710"></div>
-            <div class="field"><label>支付机构</label><select><option>全部</option><option>示例支付通道</option></select></div>
-            <div class="field"><label>对账状态</label><select><option>全部</option><option>存在差错</option></select></div>
-            <div class="filter-actions"><button class="btn primary" data-action="generic-search">查询</button><button class="btn" data-action="generic-reset">重置</button></div>
-          </div></div>
-          <div class="panel"><div class="panel-head"><h2>对账批次</h2></div><div class="table-wrap"><table><thead><tr><th>批次号</th><th>对账日期</th><th>支付机构</th><th>本地笔数</th><th>通道笔数</th><th>差错笔数</th><th>状态</th><th>操作</th></tr></thead><tbody><tr><td>RB202607100001</td><td>2026-07-10</td><td>示例支付通道</td><td>3</td><td>3</td><td>1</td><td><span class="tag failed">存在差错</span></td><td><button class="btn link" data-modal="reconcile-detail">差错明细</button></td></tr></tbody></table></div></div>
-        </section>
-
-        <section id="page-logs" class="page">
-          <div class="page-head"><div><div class="breadcrumb">审计管理 / 操作日志</div><h1>操作日志</h1></div><div class="page-note">记录业务动作，不等同于普通访问日志</div></div>
-          <div class="panel"><div class="panel-body filters">
-            <div class="field"><label>操作日期</label><input value="20260710"></div>
-            <div class="field"><label>业务模块</label><select id="logModule"><option value="">全部</option><option value="AUTH">登录认证</option><option value="TRADE">交易</option><option value="REFUND">退款</option><option value="NOTIFY">通知</option><option value="RECONCILE">对账</option></select></div>
-            <div class="field"><label>操作结果</label><select><option>全部</option><option>成功</option></select></div>
-            <div class="filter-actions"><button id="logSearch" class="btn primary">查询</button><button class="btn" data-action="reset-log">重置</button></div>
-          </div></div>
-          <div class="panel"><div class="panel-head"><h2>日志列表</h2><span id="logResultCount" class="page-note"></span></div><div class="table-wrap"><table><thead><tr><th>操作时间</th><th>操作员</th><th>模块</th><th>操作类型</th><th>操作内容</th><th>结果</th><th>IP</th></tr></thead><tbody id="logRows"></tbody></table></div></div>
-        </section>
-
-        <section id="page-check" class="page">
-          <div class="page-head"><div><div class="breadcrumb">系统管理 / 系统检查</div><h1>系统检查</h1></div><div class="page-note">说明当前运行边界</div></div>
-          <div class="metrics">
-            <div class="metric"><div class="metric-label">应用状态</div><div class="metric-value"><span class="tag success">正常</span></div><div class="metric-sub">Spring MVC 商户门户</div></div>
-            <div class="metric"><div class="metric-label">数据库</div><div class="metric-value"><span class="tag success">正常</span></div><div class="metric-sub">MySQL 8.0</div></div>
-            <div class="metric"><div class="metric-label">支付通道</div><div class="metric-value"><span class="tag waiting">示例</span></div><div class="metric-sub">未接真实机构</div></div>
-            <div class="metric"><div class="metric-label">商户通知</div><div class="metric-value"><span class="tag waiting">示例</span></div><div class="metric-sub">不发送 HTTP 请求</div></div>
-          </div>
-          <div class="panel"><div class="panel-head"><h2>能力边界</h2></div><div class="panel-body"><p>当前原型与一期工程覆盖商户后台管理闭环。统一下单、收银台、真实通道验签、真实商户回调和对账文件解析属于完整支付系统设计范围，不作为当前已实现能力。</p></div></div>
-        </section>
-      </main>
-    </div>
-  </section>
-
-  <div id="modalMask" class="modal-mask hidden" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="modal-head"><h2 id="modalTitle">详情</h2><button id="modalClose" class="close" type="button" aria-label="关闭">×</button></div>
-      <div id="modalBody" class="modal-body"></div>
-      <div id="modalFoot" class="modal-foot"></div>
-    </div>
-  </div>
-  <div id="toast" class="toast" aria-live="polite"></div>
-
-  <script>
-    const initialState = {
-      trades: [
-        { no: 'P202607100001', merchantNo: 'M202607100001', amount: 199, method: '支付宝', status: 'REFUNDED', refundable: 0, paidAt: '2026-07-10 09:12:31' },
-        { no: 'P202607100002', merchantNo: 'M202607100002', amount: 999, method: '微信支付', status: 'SUCCESS', refundable: 999, paidAt: '2026-07-10 10:18:06' },
-        { no: 'P202607100003', merchantNo: 'M202607100003', amount: 200, method: '银行卡', status: 'PROCESSING', refundable: 0, paidAt: '-' }
-      ],
-      refunds: [
-        { no: 'R202607100001', tradeNo: 'P202607100001', amount: 199, reason: '用户取消服务', status: 'SUCCESS', time: '2026-07-10 10:02:11' }
-      ],
-      notifies: [
-        { no: 'N202607100001', type: 'PAY_RESULT', bizNo: 'P202607100001', status: 'SUCCESS', retries: 0, next: '-', response: 'SUCCESS' },
-        { no: 'N202607100002', type: 'REFUND_RESULT', bizNo: 'R202607100001', status: 'WAITING', retries: 0, next: '2026-07-10 11:30:00', response: '-' }
-      ],
-      logs: [
-        { time: '2026-07-10 10:30:08', operator: 'OP1001', module: 'RECONCILE', type: 'QUERY', content: '查看对账批次 RB202607100001', result: '成功', ip: '127.0.0.1' },
-        { time: '2026-07-10 10:02:11', operator: 'OP1001', module: 'REFUND', type: 'APPLY', content: '提交退款 R202607100001', result: '成功', ip: '127.0.0.1' },
-        { time: '2026-07-10 09:00:03', operator: 'OP1001', module: 'AUTH', type: 'LOGIN', content: '商户操作员登录', result: '成功', ip: '127.0.0.1' }
-      ],
-      events: [
-        { time: '10:30', biz: '对账', content: '批次 RB202607100001 发现 1 笔差错', result: '待处理' },
-        { time: '10:02', biz: '退款', content: '退款 R202607100001 交互处理完成', result: '成功' },
-        { time: '09:12', biz: '支付', content: '订单 P202607100001 支付成功', result: '成功' }
-      ]
-    };
-
-    const state = JSON.parse(JSON.stringify(initialState));
-    const $ = selector => document.querySelector(selector);
-    const $$ = selector => [...document.querySelectorAll(selector)];
-    const money = value => `¥${Number(value).toFixed(2)}`;
-    const statusText = { SUCCESS: '成功', PROCESSING: '处理中', PART_REFUNDED: '部分退款', REFUNDED: '已退款', WAITING: '待通知', FAILED: '失败' };
-    const tagClass = status => status === 'SUCCESS' ? 'success' : status === 'WAITING' ? 'waiting' : status === 'FAILED' ? 'failed' : status === 'PROCESSING' ? 'info' : 'neutral';
-    let toastTimer;
-
-    function toast(message) {
-      clearTimeout(toastTimer);
-      $('#toast').textContent = message;
-      $('#toast').classList.add('show');
-      toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 2200);
-    }
-
-    function escapeHtml(value) {
-      return String(value).replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
-    }
-
-    function showPage(page) {
-      $$('.page').forEach(node => node.classList.toggle('active', node.id === `page-${page}`));
-      $$('.nav-item').forEach(node => node.classList.toggle('active', node.dataset.page === page));
-      if (page === 'trades') renderTrades();
-      if (page === 'refunds') renderRefunds();
-      if (page === 'notifies') renderNotifies();
-      if (page === 'logs') renderLogs();
-      if (page === 'home') renderHome();
-      location.hash = page;
-    }
-
-    function renderHome() {
-      $('#homeRefundCount').textContent = state.refunds.length;
-      $('#homePendingCount').textContent = state.notifies.filter(item => item.status !== 'SUCCESS').length + 1;
-      $('#homeEvents').innerHTML = state.events.map(item => `<tr><td>${item.time}</td><td>${item.biz}</td><td>${item.content}</td><td><span class="tag ${item.result === '成功' ? 'success' : 'waiting'}">${item.result}</span></td></tr>`).join('');
-    }
-
-    function renderTrades() {
-      const orderNo = $('#tradeOrderNo').value.trim().toLowerCase();
-      const status = $('#tradeStatus').value;
-      const rows = state.trades.filter(item => (!orderNo || item.merchantNo.toLowerCase().includes(orderNo) || item.no.toLowerCase().includes(orderNo)) && (!status || item.status === status));
-      $('#tradeResultCount').textContent = `共 ${rows.length} 条`;
-      $('#tradeRows').innerHTML = rows.length ? rows.map(item => `<tr><td>${item.no}</td><td>${item.merchantNo}</td><td>${money(item.amount)}</td><td>${item.method}</td><td><span class="tag ${tagClass(item.status)}">${statusText[item.status]}</span></td><td>${money(item.refundable)}</td><td><button class="btn link" data-trade-detail="${item.no}">详情</button>${item.refundable > 0 ? `<button class="btn link" data-refund="${item.no}">退款</button>` : ''}</td></tr>`).join('') : '<tr><td colspan="7" class="empty">没有符合条件的交易</td></tr>';
-    }
-
-    function renderRefunds() {
-      const keyword = $('#refundNoFilter').value.trim().toLowerCase();
-      const rows = state.refunds.filter(item => !keyword || item.no.toLowerCase().includes(keyword));
-      $('#refundResultCount').textContent = `共 ${rows.length} 条`;
-      $('#refundRows').innerHTML = rows.length ? rows.map(item => `<tr><td>${item.no}</td><td>${item.tradeNo}</td><td>${money(item.amount)}</td><td>${escapeHtml(item.reason)}</td><td><span class="tag success">成功</span></td><td>${item.time}</td><td><button class="btn link" data-refund-detail="${item.no}">详情</button></td></tr>`).join('') : '<tr><td colspan="7" class="empty">没有符合条件的退款记录</td></tr>';
-    }
-
-    function renderNotifies() {
-      const keyword = $('#notifyNoFilter').value.trim().toLowerCase();
-      const status = $('#notifyStatus').value;
-      const rows = state.notifies.filter(item => (!keyword || item.no.toLowerCase().includes(keyword)) && (!status || item.status === status));
-      $('#notifyResultCount').textContent = `共 ${rows.length} 条`;
-      $('#notifyRows').innerHTML = rows.length ? rows.map(item => `<tr><td>${item.no}</td><td>${item.type}</td><td>${item.bizNo}</td><td><span class="tag ${tagClass(item.status)}">${statusText[item.status]}</span></td><td>${item.retries}</td><td>${item.next}</td><td><button class="btn link" data-notify-detail="${item.no}">详情</button></td></tr>`).join('') : '<tr><td colspan="7" class="empty">没有符合条件的通知记录</td></tr>';
-    }
-
-    function renderLogs() {
-      const module = $('#logModule').value;
-      const rows = state.logs.filter(item => !module || item.module === module);
-      $('#logResultCount').textContent = `共 ${rows.length} 条`;
-      $('#logRows').innerHTML = rows.length ? rows.map(item => `<tr><td>${item.time}</td><td>${item.operator}</td><td>${item.module}</td><td>${item.type}</td><td>${escapeHtml(item.content)}</td><td><span class="tag success">${item.result}</span></td><td>${item.ip}</td></tr>`).join('') : '<tr><td colspan="7" class="empty">没有符合条件的操作日志</td></tr>';
-    }
-
-    function openModal(title, body, actions = '') {
-      $('#modalTitle').textContent = title;
-      $('#modalBody').innerHTML = body;
-      $('#modalFoot').innerHTML = actions || '<button class="btn" data-close-modal>关闭</button>';
-      $('#modalMask').classList.remove('hidden');
-    }
-    function closeModal() { $('#modalMask').classList.add('hidden'); }
-
-    function tradeDetail(no) {
-      const item = state.trades.find(row => row.no === no);
-      openModal('交易详情', `<div class="detail-grid"><div class="detail-item"><div class="detail-label">平台订单号</div><div class="detail-value">${item.no}</div></div><div class="detail-item"><div class="detail-label">商户订单号</div><div class="detail-value">${item.merchantNo}</div></div><div class="detail-item"><div class="detail-label">订单状态</div><div><span class="tag ${tagClass(item.status)}">${statusText[item.status]}</span></div></div><div class="detail-item"><div class="detail-label">交易金额</div><div class="detail-value">${money(item.amount)}</div></div><div class="detail-item"><div class="detail-label">可退金额</div><div class="detail-value">${money(item.refundable)}</div></div><div class="detail-item"><div class="detail-label">支付方式</div><div class="detail-value">${item.method}</div></div><div class="detail-item"><div class="detail-label">支付时间</div><div class="detail-value">${item.paidAt}</div></div><div class="detail-item"><div class="detail-label">商户</div><div class="detail-value">国寿嘉园示例商户</div></div><div class="detail-item"><div class="detail-label">数据范围</div><div class="detail-value">当前登录商户</div></div></div>`, `${item.refundable > 0 ? `<button class="btn primary" data-refund="${item.no}">申请退款</button>` : ''}<button class="btn" data-close-modal>关闭</button>`);
-    }
-
-    function refundForm(no) {
-      const item = state.trades.find(row => row.no === no);
-      openModal('退款申请', `<div class="prototype-banner">交互原型仅展示退款流程，不请求真实支付通道。</div><div class="detail-grid"><div class="detail-item"><div class="detail-label">平台订单号</div><div class="detail-value">${item.no}</div></div><div class="detail-item"><div class="detail-label">交易金额</div><div class="detail-value">${money(item.amount)}</div></div><div class="detail-item"><div class="detail-label">可退金额</div><div class="detail-value">${money(item.refundable)}</div></div></div><div class="field" style="margin-top:16px"><label for="refundAmount">退款金额</label><input id="refundAmount" type="number" min="0.01" max="${item.refundable}" step="0.01" value="${item.refundable}"></div><div class="field"><label for="refundReason">退款原因</label><textarea id="refundReason">示例退款</textarea></div><div id="refundError" class="login-error"></div>`, `<button class="btn primary" data-submit-refund="${item.no}">确认退款</button><button class="btn" data-close-modal>取消</button>`);
-    }
-
-    function submitRefund(no) {
-      const trade = state.trades.find(row => row.no === no);
-      const amount = Number($('#refundAmount').value);
-      const reason = $('#refundReason').value.trim();
-      if (!amount || amount <= 0 || amount > trade.refundable) { $('#refundError').textContent = `退款金额应大于 0 且不超过 ${money(trade.refundable)}`; return; }
-      if (!reason) { $('#refundError').textContent = '请输入退款原因'; return; }
-      const refundNo = `R20260710${String(state.refunds.length + 1).padStart(4, '0')}`;
-      state.refunds.unshift({ no: refundNo, tradeNo: no, amount, reason, status: 'SUCCESS', time: '2026-07-10 11:08:26' });
-      trade.refundable = Number((trade.refundable - amount).toFixed(2));
-      trade.status = trade.refundable > 0 ? 'PART_REFUNDED' : 'REFUNDED';
-      state.logs.unshift({ time: '2026-07-10 11:08:26', operator: 'OP1001', module: 'REFUND', type: 'APPLY', content: `提交退款 ${refundNo}，金额 ${money(amount)}`, result: '成功', ip: '127.0.0.1' });
-      state.events.unshift({ time: '11:08', biz: '退款', content: `退款 ${refundNo} 交互处理完成`, result: '成功' });
-      closeModal(); renderTrades(); renderRefunds(); renderHome(); toast(`退款 ${refundNo} 交互处理完成`);
-    }
-
-    function refundDetail(no) {
-      const item = state.refunds.find(row => row.no === no);
-      openModal('退款详情', `<div class="detail-grid"><div class="detail-item"><div class="detail-label">退款单号</div><div class="detail-value">${item.no}</div></div><div class="detail-item"><div class="detail-label">平台订单号</div><div class="detail-value">${item.tradeNo}</div></div><div class="detail-item"><div class="detail-label">退款状态</div><div><span class="tag success">成功</span></div></div><div class="detail-item"><div class="detail-label">退款金额</div><div class="detail-value">${money(item.amount)}</div></div><div class="detail-item"><div class="detail-label">退款时间</div><div class="detail-value">${item.time}</div></div><div class="detail-item"><div class="detail-label">处理方式</div><div class="detail-value">交互处理</div></div></div><div class="field" style="margin-top:16px"><label>退款原因</label><div>${escapeHtml(item.reason)}</div></div>`);
-    }
-
-    function notifyDetail(no) {
-      const item = state.notifies.find(row => row.no === no);
-      const canRetry = ['WAITING', 'FAILED'].includes(item.status);
-      openModal('通知详情', `<div class="detail-grid"><div class="detail-item"><div class="detail-label">通知编号</div><div class="detail-value">${item.no}</div></div><div class="detail-item"><div class="detail-label">业务类型</div><div class="detail-value">${item.type}</div></div><div class="detail-item"><div class="detail-label">业务单号</div><div class="detail-value">${item.bizNo}</div></div><div class="detail-item"><div class="detail-label">通知状态</div><div><span class="tag ${tagClass(item.status)}">${statusText[item.status]}</span></div></div><div class="detail-item"><div class="detail-label">重试次数</div><div class="detail-value">${item.retries}</div></div><div class="detail-item"><div class="detail-label">下次重试时间</div><div class="detail-value">${item.next}</div></div><div class="detail-item"><div class="detail-label">商户响应</div><div class="detail-value">${item.response}</div></div><div class="detail-item"><div class="detail-label">通知方式</div><div class="detail-value">本地交互</div></div><div class="detail-item"><div class="detail-label">数据影响</div><div class="detail-value">不修改交易与退款</div></div></div>`, `${canRetry ? `<button class="btn primary" data-compensate="${item.no}">补偿通知</button>` : '<button class="btn" disabled>已通知成功</button>'}<button class="btn" data-close-modal>关闭</button>`);
-    }
-
-    function compensate(no) {
-      const item = state.notifies.find(row => row.no === no);
-      item.status = 'SUCCESS'; item.retries += 1; item.next = '-'; item.response = 'MOCK_NOTIFY_SUCCESS';
-      state.logs.unshift({ time: '2026-07-10 11:12:05', operator: 'OP1001', module: 'NOTIFY', type: 'COMPENSATE', content: `补偿通知 ${no}`, result: '成功', ip: '127.0.0.1' });
-      state.events.unshift({ time: '11:12', biz: '通知', content: `通知 ${no} 本地补偿成功`, result: '成功' });
-      renderNotifies(); renderLogs(); renderHome(); notifyDetail(no); toast('通知补偿成功，已记录重试次数和响应内容');
-    }
-
-    function reconcileDetail() {
-      state.logs.unshift({ time: '2026-07-10 11:15:20', operator: 'OP1001', module: 'RECONCILE', type: 'VIEW_DETAIL', content: '查看对账差错 P202607100003', result: '成功', ip: '127.0.0.1' });
-      openModal('对账差错详情', `<div class="prototype-banner">差错类型：状态不一致。当前仅展示对账结果，不执行自动调账。</div><div class="detail-grid"><div class="detail-item"><div class="detail-label">批次号</div><div class="detail-value">RB202607100001</div></div><div class="detail-item"><div class="detail-label">平台订单号</div><div class="detail-value">P202607100003</div></div><div class="detail-item"><div class="detail-label">差错类型</div><div><span class="tag failed">状态不一致</span></div></div><div class="detail-item"><div class="detail-label">本地金额</div><div class="detail-value">¥200.00</div></div><div class="detail-item"><div class="detail-label">通道金额</div><div class="detail-value">¥200.00</div></div><div class="detail-item"><div class="detail-label">金额结果</div><div><span class="tag success">一致</span></div></div><div class="detail-item"><div class="detail-label">本地状态</div><div><span class="tag info">处理中</span></div></div><div class="detail-item"><div class="detail-label">通道状态</div><div><span class="tag success">成功</span></div></div><div class="detail-item"><div class="detail-label">处理状态</div><div><span class="tag waiting">待核查</span></div></div></div>`);
-    }
-
-    $('#loginForm').addEventListener('submit', event => {
-      event.preventDefault();
-      if ($('#operatorCode').value === 'OP1001' && $('#password').value === 'demo123' && $('#captcha').value === '8888') {
-        $('#loginScreen').classList.add('hidden'); $('#appShell').classList.remove('hidden');
-        state.logs.unshift({ time: '2026-07-10 11:00:00', operator: 'OP1001', module: 'AUTH', type: 'LOGIN', content: '商户操作员登录交互原型', result: '成功', ip: '127.0.0.1' });
-        showPage(location.hash.slice(1) || 'home'); toast('登录成功');
-      } else { $('#loginError').textContent = '账号、密码或验证码不正确'; }
-    });
-    $('#logoutBtn').addEventListener('click', () => { $('#appShell').classList.add('hidden'); $('#loginScreen').classList.remove('hidden'); location.hash = ''; });
-    $('#modalClose').addEventListener('click', closeModal);
-    $('#modalMask').addEventListener('click', event => { if (event.target === $('#modalMask')) closeModal(); });
-    $$('.nav-item').forEach(item => item.addEventListener('click', () => showPage(item.dataset.page)));
-    $$('[data-go]').forEach(item => item.addEventListener('click', () => showPage(item.dataset.go)));
-
-    document.addEventListener('click', event => {
-      const target = event.target.closest('button'); if (!target) return;
-      if (target.dataset.tradeDetail) tradeDetail(target.dataset.tradeDetail);
-      if (target.dataset.refund) refundForm(target.dataset.refund);
-      if (target.dataset.submitRefund) submitRefund(target.dataset.submitRefund);
-      if (target.dataset.refundDetail) refundDetail(target.dataset.refundDetail);
-      if (target.dataset.notifyDetail) notifyDetail(target.dataset.notifyDetail);
-      if (target.dataset.compensate) compensate(target.dataset.compensate);
-      if (target.dataset.modal === 'reconcile-detail') reconcileDetail();
-      if (target.hasAttribute('data-close-modal')) closeModal();
-      if (target.dataset.action === 'generic-search') toast('查询完成，共 1 个对账批次');
-      if (target.dataset.action === 'generic-reset') toast('查询条件已重置');
-      if (target.dataset.action === 'reset-refund') { $('#refundNoFilter').value = ''; renderRefunds(); }
-      if (target.dataset.action === 'reset-notify') { $('#notifyNoFilter').value = ''; $('#notifyStatus').value = ''; renderNotifies(); }
-      if (target.dataset.action === 'reset-log') { $('#logModule').value = ''; renderLogs(); }
-    });
-
-    $('#tradeSearch').addEventListener('click', () => { renderTrades(); toast('交易查询完成'); });
-    $('#tradeReset').addEventListener('click', () => { $('#tradeDate').value = '20260710'; $('#tradeOrderNo').value = ''; $('#tradeStatus').value = ''; renderTrades(); });
-    $('#refundSearch').addEventListener('click', () => renderRefunds());
-    $('#notifySearch').addEventListener('click', () => renderNotifies());
-    $('#logSearch').addEventListener('click', () => renderLogs());
-    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
-
-    renderHome(); renderTrades(); renderRefunds(); renderNotifies(); renderLogs();
-  </script>
-</body>
-</html>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><title>国寿嘉园·统一支付管理系统｜交互原型</title>
+<style>
+:root{color-scheme:light;--ink:#142c3b;--muted:#456173;--line:#d5e3ea;--bg:#eef5f8;--blue:#075c80;--deep:#10374b;--pale:#e5f3fa;--green:#126348;--warm:#8b4c15}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Microsoft YaHei",system-ui,sans-serif}button,input,select,textarea{font:inherit}h1,h2,h3,p{margin:0}button{cursor:pointer}.bar{height:auto;min-height:70px;padding:12px 28px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px;font-weight:750}.symbol{display:grid;place-items:center;width:35px;height:35px;border-radius:9px;background:var(--deep);color:white;font-weight:700}.right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.shell{display:grid;grid-template-columns:215px minmax(0,1fr);min-height:calc(100vh - 70px)}aside{background:var(--deep);color:white;padding:24px 15px}.section-label{display:block;color:#b9d6e3;font-size:12px;margin:17px 9px 6px}.nav{border:0;border-radius:7px;display:block;width:100%;text-align:left;color:white;background:none;padding:10px;margin:2px 0}.nav:hover,.nav[aria-current=page]{background:#285870}.nav[aria-current=page]{font-weight:700}.main{padding:clamp(15px,3vw,38px);width:100%;max-width:1470px;margin:0 auto;min-width:0}.eyebrow{font-size:12px;letter-spacing:.12em;color:var(--blue);font-weight:750}.heading{margin:10px 0 25px;display:grid;gap:6px}h1{font-size:clamp(25px,4vw,36px);line-height:1.2}h2{font-size:18px}.muted{color:var(--muted)}.panel{background:white;border:1px solid var(--line);border-radius:12px;margin:0 0 18px;padding:19px}.hero{background:var(--deep);color:white;border:none;display:grid;gap:7px;padding:24px}.hero .eyebrow,.hero .muted{color:#c3dfec}.chips{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.chip{display:inline-block;padding:3px 9px;border-radius:20px;background:var(--pale);color:var(--blue);font-size:12px;font-weight:700;white-space:nowrap}.ok{background:#e4f4ec;color:var(--green)}.warn{background:#fff0da;color:var(--warm)}.neutral{background:#edf1f3;color:#385261}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}.cards .panel{margin:0}.stat{font-size:23px;font-weight:750;font-variant-numeric:tabular-nums}.guide{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:13px}.guide button{text-align:left;min-height:76px;white-space:normal}.btn{background:#fff;color:var(--blue);border:1px solid #a8c8d8;border-radius:7px;padding:8px 12px;font-weight:650;min-height:40px}.btn:hover{background:var(--pale)}.primary{background:var(--blue);color:white;border-color:var(--blue)}.primary:hover{background:var(--deep)}.small{padding:5px 9px;min-height:34px}.btn:disabled{cursor:not-allowed;color:var(--muted);background:#f3f6f8;border-color:var(--line)}:focus-visible{outline:3px solid #257bb4;outline-offset:3px}aside :focus-visible{outline-color:#8fdbfd}.filters{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:14px 0 18px}label{display:grid;gap:4px;font-weight:650;color:var(--ink)}.filters label{flex:1 1 155px}input,select,textarea{min-width:0;width:100%;padding:8px 9px;border:1px solid #a5bfce;border-radius:7px;color:var(--ink);background:#fff;min-height:40px}.table{overflow:auto;border-radius:7px;border:1px solid var(--line)}table{border-collapse:collapse;width:100%;min-width:625px}th,td{text-align:left;padding:12px 13px;border-bottom:1px solid var(--line);vertical-align:middle}thead{background:#eaf3f8;color:#24475b}tbody tr:last-child td{border:0}td:nth-child(1) small{display:block}.row-actions{display:flex;flex-wrap:wrap;gap:7px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.pager{margin-top:15px;justify-content:end}.mono{font-family:Consolas,monospace;overflow-wrap:anywhere}.empty{text-align:center;padding:28px}.note{font-size:13px;color:var(--muted)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}dialog{padding:0;border:1px solid var(--line);border-radius:13px;color:var(--ink);width:min(850px,calc(100% - 26px));max-height:90vh;box-shadow:0 18px 65px #10374b40}dialog::backdrop{background:#142c3b77}.dialog-title,.dialog-content{padding:16px 22px}.dialog-title{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:1}.dialog-content{display:grid;gap:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:9px}.kv{min-width:0;background:#f1f6f9;border-radius:7px;padding:10px;overflow-wrap:anywhere}.kv dt{font-size:12px;color:var(--muted)}.kv dd{margin:1px 0 0}.subnav{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding-bottom:8px}.subnav button[aria-pressed=true]{background:var(--pale);border-color:var(--blue)}.err{color:#9a2a20;font-weight:650;min-height:1em}.toast{position:fixed;right:16px;bottom:15px;padding:10px 16px;background:var(--deep);color:#fff;border-radius:8px;z-index:3;max-width:calc(100vw - 32px)}.toast:empty{display:none}
+@media(max-width:720px){.shell{display:block}.bar{padding:10px 14px}aside{display:flex;overflow:auto;gap:5px;padding:9px}.nav{flex:none;width:auto;white-space:nowrap;margin:0;padding:8px 10px}.section-label{display:none}.panel{padding:13px}.filters{gap:8px}.dialog-content,.dialog-title{padding:12px}.guide{grid-template-columns:1fr}}
+</style>
+<body><header class="bar"><div class="brand"><span class="symbol" aria-hidden="true">寿</span><span>国寿嘉园·统一支付管理系统</span></div><div class="right"><span class="chip">作品演示</span><span class="note">平台管理员视角</span><button class="btn small" data-reset>重置演示</button></div></header>
+<div class="shell"><aside aria-label="业务导航" id="nav"></aside><main class="main" id="main"><p class="note">模拟数据 · 所有操作仅在当前页面生效，不连接真实商户或支付通道。</p><div id="view"></div></main></div>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialog-title toolbar"><h2 id="dialogTitle">详情</h2><button class="btn small" data-close autofocus>关闭</button></div><div id="dialogBody" class="dialog-content"></div></dialog><div id="toast" class="toast" role="status"></div>
+<script>
+'use strict';
+const q=(s,r=document)=>r.querySelector(s), view=q('#view'), dialog=q('#dialog');
+const E=(s)=>String(s??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yuan=(fen)=>'¥'+(fen/100).toFixed(2), demoDay='2026-12-14';
+const channel={CARD:'银行卡',WECHAT:'微信支付',ALIPAY:'支付宝'};
+const orderStates={SUCCESS:'支付成功',PART:'部分退款',REFUNDED:'已退款',UNKNOWN:'结果未知'};
+const noteStates={WAITING:'待投递',FAILED:'投递失败',DONE:'已送达'};
+const initial={
+ merchants:[{id:'M-DEMO-01',name:'示例长者服务中心',type:'企业',status:'ACTIVE',contact:'示例联系人甲',city:'太原市'},{id:'M-DEMO-02',name:'示例康养服务站',type:'事业单位',status:'FROZEN',contact:'示例联系人乙',city:'忻州市'},{id:'M-DEMO-03',name:'示例社区食堂',type:'个体工商户',status:'PENDING',contact:'示例联系人丙',city:'太原市'}],
+ orders:[
+ {id:'PAY-DEMO-0001',ref:'MORD-DEMO-0001',merchant:'M-DEMO-01',product:'社区餐费',amount:10000,paid:10000,method:'CARD',status:'PART',created:demoDay+' 09:10:00',paidAt:demoDay+' 09:10:06',channelId:'CH-DEMO-01'},
+ {id:'PAY-DEMO-0002',ref:'MORD-DEMO-0002',merchant:'M-DEMO-02',product:'康养服务费',amount:20000,paid:0,method:'WECHAT',status:'UNKNOWN',created:demoDay+' 09:27:00',paidAt:null,channelId:null},
+ {id:'PAY-DEMO-0003',ref:'MORD-DEMO-0003',merchant:'M-DEMO-01',product:'助餐服务',amount:3800,paid:3800,method:'ALIPAY',status:'SUCCESS',created:demoDay+' 10:01:01',paidAt:demoDay+' 10:01:10',channelId:'CH-DEMO-03'},
+ ...Array.from({length:9},(_,i)=>({id:'PAY-DEMO-'+String(i+4).padStart(4,'0'),ref:'MORD-DEMO-'+String(i+4).padStart(4,'0'),merchant:'M-DEMO-01',product:'示例服务',amount:2500+i*100,paid:2500+i*100,method:i%2?'CARD':'WECHAT',status:'SUCCESS',created:demoDay+' 08:25:00',paidAt:demoDay+' 08:25:06',channelId:'CH-DEMO-'+(i+4)}))],
+ refunds:[{id:'REF-DEMO-0001',order:'PAY-DEMO-0001',amount:1000,reason:'示例：取消一项服务',applied:demoDay+' 09:18:00',completed:demoDay+' 09:18:20'}],
+ notices:[{id:'NT-DEMO-01',order:'PAY-DEMO-0001',type:'支付成功通知',status:'DONE',tries:1},{id:'NT-DEMO-02',order:'PAY-DEMO-0001',type:'退款成功通知',status:'FAILED',tries:1}],
+ logs:[{action:'查看支付详情',target:'PAY-DEMO-0001',reason:'示例审计记录'}]
+};
+let state,route='home',filters={},page=1,dialogTrigger,toastTimer;
+const sections=[['工作台',[['home','经营概览']]],['交易处理',[['trades','交易管理'],['refunds','退款管理'],['notices','商户通知'],['recon','对账（示例）']]],['商户与账号',[['merchants','商户查询'],['onboard','商户录入']]],['审计',[['logs','操作审计']]]];
+const labels=Object.fromEntries(sections.flatMap(x=>x[1]));
+const merchant=id=>state.merchants.find(x=>x.id===id);
+const order=id=>state.orders.find(x=>x.id===id);
+const refundSum=(o)=>state.refunds.filter(x=>x.order===o.id).reduce((a,x)=>a+x.amount,0);
+const available=o=>Math.max(0,o.paid-refundSum(o));
+const mStatus={ACTIVE:'正常',FROZEN:'已冻结',PENDING:'待审核'};
+const tag=(s,style='')=>'<span class="chip '+style+'">'+E(s)+'</span>';
+const btn=(s,a='',type='')=>'<button type="button" class="btn '+type+'" '+a+'>'+E(s)+'</button>';
+const row=(cells)=>'<tr>'+cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+const actions=(...buttons)=>'<div class="row-actions">'+buttons.join('')+'</div>';
+const idText=id=>'<span class="mono">'+E(id)+'</span>';
+const merchantText=id=>'<strong>'+E(merchant(id)?.name)+'</strong><br><span class="mono note">'+E(id)+'</span>';
+const now=()=>demoDay+' '+new Date().toLocaleTimeString('zh-CN',{hour12:false,timeZone:'Asia/Shanghai'});
+function log(action,target,reason='—'){state.logs.unshift({action,target,reason});}
+function toast(msg){clearTimeout(toastTimer);q('#toast').textContent=msg;toastTimer=setTimeout(()=>{q('#toast').textContent='';},2500);}
+function modal(title,body,trigger){if(!dialog.open){dialogTrigger=trigger??document.activeElement;dialog.showModal();}q('#dialogTitle').textContent=title;q('#dialogBody').innerHTML=body;q('[data-close]').focus();}
+dialog.addEventListener('close',()=>{if(dialogTrigger?.isConnected)dialogTrigger.focus();});
+function kv(pairs){return '<dl class="grid">'+pairs.map(([k,v])=>'<div class="kv"><dt>'+E(k)+'</dt><dd>'+E(v)+'</dd></div>').join('')+'</dl>';}
+function title(label,intro){return '<div class="heading"><span class="eyebrow">运营工作台 / '+E(label)+'</span><h1 tabindex="-1">'+E(label)+'</h1><p class="muted">'+E(intro)+'</p></div>';}
+function options(values,key){return values.map(([value,label])=>'<option value="'+E(value)+'"'+((filters[key]??'')===value?' selected':'')+'>'+E(label)+'</option>').join('');}
+function select(k,t,entries){return '<label>'+E(t)+'<select name="'+k+'">'+options(entries,k)+'</select></label>';}
+function input(k,t,ph='',type='text'){return '<label>'+E(t)+'<input name="'+k+'" type="'+type+'" placeholder="'+E(ph)+'" value="'+E(filters[k]??'')+'"></label>';}
+function filterForm(fields){return '<form id="filter" class="filters">'+fields+'<div class="chips"><button class="btn primary">查询</button>'+btn('重置','data-clear')+'</div></form>';}
+function table(headers,rows){return '<div class="table" tabindex="0" aria-label="查询结果，可横向滚动"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+E(h)+'</th>').join('')+'</tr></thead><tbody>'+(rows.join('')||'<tr><td class="empty muted" colspan="'+headers.length+'">没有符合条件的记录</td></tr>')+'</tbody></table></div>';}
+function list(headers,items,draw){const last=Math.max(1,Math.ceil(items.length/10));page=Math.min(last,page);return '<div class="toolbar"><h2>查询结果</h2><span class="note">共 '+items.length+' 条 · 每页 10 条</span></div><div style="height:10px"></div>'+table(headers,items.slice((page-1)*10,page*10).map(draw))+'<div class="chips pager">'+btn('上一页','data-turn="-1" '+(page===1?'disabled':''),'small')+'<span class="note">第 '+page+' / '+last+' 页</span>'+btn('下一页','data-turn="1" '+(page===last?'disabled':''),'small')+'</div>';}
+const mt=(o)=>merchantText(o.merchant);
+const it=(fields)=>'<div class="panel">'+fields+'</div>';
+const match=(x,fields)=>!filters.key||fields.some(v=>String(v??'').toLowerCase().includes(filters.key.trim().toLowerCase()));
+function render(){
+ q('#nav').innerHTML=sections.map(([label,links])=>'<span class="section-label">'+label+'</span>'+links.map(([k,t])=>'<button class="nav" data-go="'+k+'" '+(route===k?'aria-current="page"':'')+'>'+t+'</button>').join('')).join('');
+ let out='';
+ if(route==='home'){
+ const stats=[['演示交易',state.orders.length+' 笔'],['原路退款',state.refunds.length+' 笔'],['待处理通知',state.notices.filter(x=>x.status!=='DONE').length+' 笔']];
+ const links=[['merchants','商户查询 → 详情与维护'],['trades','交易详情 → 原路退款'],['notices','投递详情 → 通知补偿'],['onboard','商户录入 → 待审核']];
+ out=title('经营概览','从一笔交易看清支付结果、可退款金额与商户通知。')+'<div class="panel hero"><span class="eyebrow">统一支付 · 运营演示</span><h2>一笔交易，分开看资金和通知</h2><p class="muted">从交易详情发起一笔模拟退款，再到退款管理核对结果。通知补偿只改变送达状态。</p></div><div class="cards">'+stats.map(([k,v])=>'<div class="panel"><div class="muted">'+k+'</div><p class="stat">'+v+'</p></div>').join('')+'</div>'+it('<h2>建议体验路径</h2><div class="guide">'+links.map(([k,t])=>btn(t,'data-go="'+k+'"')).join('')+'</div>');
+ }
+ if(route==='merchants'){
+ const items=state.merchants.filter(x=>match(x,[x.name,x.id])&&(!filters.status||x.status===filters.status));
+ out=title('商户查询','录入与查询分开。审核状态与商户可用状态不要混为一谈。')+it(filterForm(input('key','商户名称或编号')+select('status','状态',[['','全部'],...Object.entries(mStatus)]))+list(['商户','类型','状态','操作'],items,x=>row([merchantText(x.id),E(x.type),tag(mStatus[x.status],x.status==='ACTIVE'?'ok':'warn'),actions(btn('查看详情','data-merchant="'+x.id+'"','small'),btn('修改','data-edit="'+x.id+'"','small'),x.status==='PENDING'?'':btn(x.status==='ACTIVE'?'冻结':'解冻','data-toggle="'+x.id+'"','small'))])));
+ }
+ if(route==='onboard'){
+ out=title('商户录入','示例只采集必要字段。提交后进入待审核，不会开通真实商户。')+it(merchantForm(null));
+ }
+ if(route==='trades'){
+ const items=state.orders.filter(x=>{const date=filters.basis==='paid'?x.paidAt:x.created;return match(x,[x.id,x.ref,merchant(x.merchant)?.name,x.merchant])&&(!filters.method||x.method===filters.method)&&(!(filters.from||filters.to)||date&&(!filters.from||date.slice(0,10)>=filters.from)&&(!filters.to||date.slice(0,10)<=filters.to));});
+ out=title('交易管理','按下单或支付日期筛选；未确认支付的订单没有支付时间。')+it(filterForm(input('key','订单号或商户')+select('method','支付方式',[['','全部'],...Object.entries(channel)])+select('basis','时间口径',[['','下单时间'],['paid','支付时间']])+input('from','开始日期','','date')+input('to','结束日期','','date'))+list(['商户','平台订单号','支付方式','金额','状态','操作'],items,x=>row([mt(x),idText(x.id),E(channel[x.method]),yuan(x.amount),tag(orderStates[x.status],x.status==='UNKNOWN'?'warn':'ok'),actions(btn('查看详情','data-order="'+x.id+'"','small'),available(x)>0?btn('申请退款','data-refund="'+x.id+'"','small'):'')])));
+ }
+ if(route==='refunds'){
+ const items=state.refunds.filter(x=>{const o=order(x.order),date=filters.basis==='done'?x.completed:x.applied;return match(x,[x.id,x.order,merchant(o.merchant)?.name])&&(!(filters.from||filters.to)||date&&(!filters.from||date.slice(0,10)>=filters.from)&&(!filters.to||date.slice(0,10)<=filters.to));});
+ out=title('退款管理','对照原支付和退款结果，区分申请时间与完成时间。')+it(filterForm(input('key','退款单号、原订单号或商户')+select('basis','时间口径',[['','申请时间'],['done','完成时间']])+input('from','开始日期','','date')+input('to','结束日期','','date'))+list(['商户','平台退款单号','原支付单号','退款金额','退款状态','操作'],items,x=>row([mt(order(x.order)),idText(x.id),idText(x.order),yuan(x.amount),tag(x.completed?'退款成功':'处理中',x.completed?'ok':'warn'),btn('查看详情','data-refdetail="'+x.id+'"','small')])));
+ }
+ if(route==='notices'){
+ const items=state.notices.filter(x=>match(x,[x.id,x.order,merchant(order(x.order).merchant)?.name])&&(!filters.status||filters.status===x.status));
+ out=title('商户通知','投递失败不会改变已确认的支付或退款结果。')+it(filterForm(input('key','通知编号、平台单号或商户')+select('status','投递状态',[['','全部'],...Object.entries(noteStates)]))+list(['商户','通知编号','结果类型','投递状态','累计次数','操作'],items,x=>row([mt(order(x.order)),idText(x.id),E(x.type),tag(noteStates[x.status],x.status==='DONE'?'ok':'warn'),E(x.tries),btn('查看投递详情','data-notice="'+x.id+'"','small')])));
+ }
+ if(route==='recon') out=title('对账示例','保留只读差错示例。本次重构演示未扩展对账处理。')+it('<h2>批次明细</h2><div style="height:10px"></div>'+table(['批次','通道','系统状态','通道状态','操作'],[row([idText('RC-DEMO-01'),'微信支付','结果未知','通道报告成功',btn('查看差错','data-recon','small')])]));
+ if(route==='logs') out=title('操作审计','查看本次演示中已提交的商户操作、退款与通知补偿。')+it(list(['动作','对象','说明'],state.logs,x=>row([E(x.action),idText(x.target),E(x.reason)])));
+ view.innerHTML=out;
+}
+function go(next,focus=true){if(!labels[next])next='home';route=next;filters={};page=1;if(dialog.open)dialog.close();render();if(location.hash!=='#'+next)history.replaceState(null,'','#'+next);if(focus)q('h1',view).focus();}
+function merchantForm(x){
+ return '<form id="merchantForm" data-id="'+E(x?.id??'')+'"><div class="grid"><label>商户编号<input name="id" maxlength="25" '+(x?'readonly':'required')+' value="'+E(x?.id??'')+'" placeholder="例如 M-DEMO-04"></label><label>商户名称<input name="name" required maxlength="40" value="'+E(x?.name??'')+'"></label><label>商户类型<select name="type">'+['企业','事业单位','个体工商户','其他'].map(t=>'<option'+(x?.type===t?' selected':'')+'>'+t+'</option>').join('')+'</select></label><label>所在城市<input name="city" maxlength="25" value="'+E(x?.city??'')+'"></label><label>示例联系人<input name="contact" maxlength="25" value="'+E(x?.contact??'')+'"></label></div><p class="note" style="margin:12px 0">请勿填写真实姓名、手机号、银行卡号或其他个人信息。</p><p class="err" role="alert"></p><button class="btn primary">'+(x?'保存修改':'提交录入')+'</button></form>';
+}
+const mTabs=['基本信息','门店信息','商户人员信息','协议信息','签约发票信息','对账单信息','附加信息'];
+function merchantDetail(x,i=0,trigger){
+ const groups=[
+ [['商户名称',x.name],['商户编号',x.id],['商户类型',x.type],['当前状态',mStatus[x.status]],['所属城市',x.city||'未录入']],
+ [['门店名称','演示服务点'],['所在城市',x.city||'未录入']],
+ [['联系人',x.contact||'未录入'],['联系方式','不展示真实号码']],
+ [['协议','示例统一支付服务协议'],['状态','演示记录']],
+ [['开票抬头',x.name],['税务信息','不在公开演示填充']],
+ [['账单接收方式','示例：电子账单'],['联络地址','不在公开演示填充']],
+ [['资料来源','虚构演示'],['其他备注','与真实商户无关']]
+ ];
+ modal('商户详情 · '+x.name,'<div class="subnav" aria-label="商户资料分组">'+mTabs.map((t,k)=>btn(t,'data-mtab="'+k+'" data-mid="'+x.id+'" aria-pressed="'+(i===k)+'"','small')).join('')+'</div>'+kv(groups[i])+actions(btn('修改商户','data-edit="'+x.id+'"')),trigger);
+}
+function detailOrder(o,trigger){
+ const refs=state.refunds.filter(x=>x.order===o.id), notes=state.notices.filter(x=>x.order===o.id);
+ modal('支付详情 · '+o.id,kv([['商户',merchant(o.merchant).name+' ('+o.merchant+')'],['商户订单号',o.ref],['商品',o.product],['状态',orderStates[o.status]],['支付方式',channel[o.method]],['平台订单号',o.id],['下单时间',o.created],['支付时间',o.paidAt],['通道流水',o.channelId],['实付金额',yuan(o.paid)],['累计已退',yuan(refundSum(o))],['可退金额',yuan(available(o))]])+'<h3>关联退款</h3>'+actions(...refs.map(x=>btn(x.id+' · '+yuan(x.amount),'data-refdetail="'+x.id+'"','small')))+(refs.length?'':'<p class="note">暂无退款</p>')+'<h3>关联通知</h3>'+actions(...notes.map(x=>btn(x.type+' · '+noteStates[x.status],'data-notice="'+x.id+'"','small')))+(notes.length?'':'<p class="note">暂无通知</p>')+(available(o)>0?actions(btn('申请退款','data-refund="'+o.id+'"','primary')):''),trigger);
+}
+function detailRefund(x,trigger){
+ const o=order(x.order);
+ modal('退款详情 · '+x.id,kv([['商户',merchant(o.merchant).name+' ('+o.merchant+')'],['原订单',o.id],['原商品',o.product],['原支付时间',o.paidAt],['原实付',yuan(o.paid)],['退款金额',yuan(x.amount)],['申请时间',x.applied],['完成时间',x.completed],['退款原因',x.reason]])+actions(btn('查看原支付','data-order="'+o.id+'"')),trigger);
+}
+function detailNotice(x,trigger){
+ const o=order(x.order);
+ modal('投递详情 · '+x.id,kv([['商户',merchant(o.merchant).name+' ('+o.merchant+')'],['关联订单',x.order],['通知类型',x.type],['投递状态',noteStates[x.status]],['累计尝试',x.tries],['影响范围','仅更新投递记录']])+(x.status==='DONE'?'':actions(btn('模拟重新投递','data-retry="'+x.id+'"','primary'))),trigger);
+}
+document.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)), fail=s=>{const p=q('.err',f);if(p)p.textContent=s;};
+ if(f.id==='filter'){if(d.from&&d.to&&d.from>d.to){toast('开始日期不能晚于结束日期');return;}filters=d;page=1;render();q('#filter input,#filter select')?.focus();}
+ if(f.id==='merchantForm'){
+ const existing=f.dataset.id?merchant(f.dataset.id):null, id=d.id.trim().toUpperCase(), name=d.name.trim();
+ if(!/^M-DEMO-[A-Z0-9-]{1,16}$/.test(id))return fail('公开演示编号请使用 M-DEMO- 前缀。');
+ if(!name)return fail('请输入商户名称。');if(!existing&&merchant(id))return fail('商户编号已存在。');
+ const values={id,name,type:d.type,city:d.city.trim(),contact:d.contact.trim()};
+ if(existing){Object.assign(existing,values);log('修改商户',id);render();merchantDetail(existing);toast('已保存商户资料');}
+ else{state.merchants.unshift({...values,status:'PENDING'});log('录入商户',id,'提交后待审核');go('merchants');toast('录入成功，等待审核');}
+ }
+ if(f.id==='merchantToggle'){
+ const x=merchant(f.dataset.id);if(!x||x.status==='PENDING')return;const reason=d.reason.trim();if(!reason)return fail('请填写操作原因。');
+ const freezing=x.status==='ACTIVE';x.status=freezing?'FROZEN':'ACTIVE';log(freezing?'冻结商户':'解冻商户',x.id,reason);dialog.close();render();q('h1',view).focus();toast(freezing?'已模拟冻结商户':'已模拟解冻商户');
+ }
+ if(f.id==='refundForm'){
+ const o=order(f.dataset.id);if(!o)return;
+ const raw=d.amount.trim();if(!/^\d{1,7}(?:\.\d{1,2})?$/.test(raw))return fail('请输入最多两位小数的退款金额。');
+ const [a,b='']=raw.split('.'),amount=Number(a)*100+Number(b.padEnd(2,'0'));if(!amount||amount>available(o))return fail('退款金额必须大于 0 且不超过 '+yuan(available(o))+'。');
+ const reason=d.reason.trim();if(!reason)return fail('请填写退款原因。');
+ const id='REF-DEMO-'+String(state.refunds.length+1).padStart(4,'0'),time=now();
+ const x={id,order:o.id,amount,reason,applied:time,completed:time};state.refunds.unshift(x);o.status=available(o)?'PART':'REFUNDED';
+ state.notices.unshift({id:'NT-DEMO-'+String(state.notices.length+1).padStart(2,'0'),order:o.id,type:'退款成功通知',status:'WAITING',tries:0});
+ log('模拟原路退款',id,'关联原单 '+o.id+'，金额 '+yuan(amount));render();detailRefund(x);toast('退款演示已完成，不会扣款或转账。');
+ }
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('reset'in d){modal('重置演示','<p>清空本次页面内的模拟操作，恢复初始示例。</p>'+actions(btn('确认重置','data-confirm-reset','primary')),b);return;}
+ if('confirmReset'in d){state=JSON.parse(JSON.stringify(initial));go('home');toast('已恢复初始示例');return;}
+ if('close'in d){dialog.close();return;}
+ if(d.go){go(d.go);return;}
+ if('clear'in d){filters={};page=1;render();q('#filter input,#filter select')?.focus();return;}
+ if(d.turn){page+=Number(d.turn);render();q('.pager button:not(:disabled)')?.focus();return;}
+ if(d.merchant){merchantDetail(merchant(d.merchant),0,b);return;}
+ if(d.mtab!==undefined){merchantDetail(merchant(d.mid),Number(d.mtab));q('[data-mtab="'+d.mtab+'"]')?.focus();return;}
+ if(d.edit){const x=merchant(d.edit);modal('修改商户 · '+x.name,merchantForm(x),b);return;}
+ if(d.toggle){const x=merchant(d.toggle),verb=x.status==='ACTIVE'?'冻结':'解冻';modal(verb+'商户 · '+x.name,'<form id="merchantToggle" data-id="'+x.id+'"><label>操作原因<textarea name="reason" maxlength="100" required></textarea></label><p class="err" role="alert"></p><button class="btn primary">确认'+verb+'</button></form><p class="note">只会改变示例商户状态，不改动历史交易。</p>',b);return;}
+ if(d.order){detailOrder(order(d.order),b);return;}
+ if(d.refund){const o=order(d.refund),free=available(o);if(!free)return;modal('申请原路退款',kv([['原支付单号',o.id],['原商品',o.product],['原支付时间',o.paidAt],['实付金额',yuan(o.paid)],['本次可退上限',yuan(free)]])+'<form id="refundForm" data-id="'+o.id+'"><div class="grid"><label>退款金额（元）<input name="amount" inputmode="decimal" required placeholder="例如 10.00"></label><label>退款原因<input name="reason" maxlength="80" required></label></div><p class="err" role="alert"></p><button class="btn primary">确认模拟退款</button></form>',b);return;}
+ if(d.refdetail){detailRefund(state.refunds.find(x=>x.id===d.refdetail),b);return;}
+ if(d.notice){detailNotice(state.notices.find(x=>x.id===d.notice),b);return;}
+ if(d.retry){const x=state.notices.find(x=>x.id===d.retry);if(x.status!=='DONE'){x.tries+=1;x.status='DONE';log('模拟重新投递',x.id,'仅更新通知，不改支付或退款结果');render();detailNotice(x);toast('示例通知已送达');}return;}
+ if('recon'in d){modal('对账差错 · RC-DEMO-01',kv([['订单','PAY-DEMO-0002'],['系统状态','结果未知'],['通道状态','示例：已成功'],['平台金额','¥200.00'],['通道金额','¥200.00'],['差异分类','状态不一致']])+'<p class="note">此处仅查看差错，不模拟调账。</p>',b);}
+});
+window.addEventListener('hashchange',()=>go(location.hash.slice(1),false));
+state=JSON.parse(JSON.stringify(initial));go(location.hash.slice(1)||'home',false);
+</script></body></html>
