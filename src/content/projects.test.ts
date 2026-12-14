@@ -51,7 +51,7 @@ it("captures the property-collection system's bill-to-reconciliation workflow", 
     "财务闭环与渠道对账",
   ]));
   expect(project?.evidence).toEqual(expect.arrayContaining([
-    expect.objectContaining({ href: "https://www.figma.com/design/ixdl9uFmM9FN7C6v1PZdyW" }),
+    expect.objectContaining({ href: "https://www.figma.com/design/ixdl9uFmM9FN7C6v1PZdyW?node-id=10-2" }),
     expect.objectContaining({ href: "/prototypes/property-collection/index.html" }),
   ]));
 });

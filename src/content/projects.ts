@@ -175,7 +175,7 @@ const projectRecords: ProjectRecord[] = [
       { title: "财务核算与经营分析", detail: "区分普通退款与水电错收纠正，支持日结、财务月度入账、欠费清单、收缴分析、渠道流水核对和差异处理。" },
     ],
     evidence: [
-      { label: "查看 Figma 原型", href: "https://www.figma.com/design/ixdl9uFmM9FN7C6v1PZdyW", kind: "figma" },
+      { label: "查看 Figma 原型", href: "https://www.figma.com/design/ixdl9uFmM9FN7C6v1PZdyW?node-id=10-2", kind: "figma" },
       { label: "体验交互原型", href: "/prototypes/property-collection/index.html", kind: "document" },
     ],
     media: [],
