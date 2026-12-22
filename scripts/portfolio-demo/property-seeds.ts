@@ -1,0 +1,31 @@
+// Independent synthetic ledger, unrelated to the production database. All arithmetic in cents.
+export type Row=Record<string,any>;
+export const cents=(v:number)=>Math.round(Number(v)*100),yuan=(v:number)=>v/100;
+export const sum=(rows:Row[],key:string)=>yuan(rows.reduce((s,r)=>s+cents(r[key]||0),0));
+export function month(offset=0){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+offset);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+const date=(m:string,d:number,h=8)=>m+'-'+String(d).padStart(2,'0')+'T'+String(h).padStart(2,'0')+':00:00+08:00';
+export function createData(){
+ const projects=['演示苑','青岚里（演示）','澄川庭（演示）'].map((name,i)=>({id:i?'P-DEMO-'+i:'P-DEMO',name}));
+ const buildings:Row[]=[],rooms:Row[]=[],bills:Row[]=[],orders:Row[]=[],payments:Row[]=[],refunds:Row[]=[],intents:Row[]=[],flows:Row[]=[],rates:Row[]=[],tariffs:Row[]=[];
+ function makeOrder(room:Row,bs:Row[],status:string,at:string){
+ const id='ORDER-'+(orders.length+1),order_no='WO-DEMO-'+(orders.length+1);
+ const items=bs.map(b=>({bill_id:b.id,bill_no:b.bill_no,fee_code:b.fee_code,fee_name:b.fee_name,period:b.period,amount:yuan(cents(b.effective_amount)-cents(b.net_paid)),refunded:0}));
+ const o:Row={id,order_no,room_id:room.id,room_number:room.room_number,owner_name:room.owner_name,project_id:room.project_id,project_name:room.project_name,building_id:room.building_id,building_name:room.building_name,amount:sum(items,'amount'),fee_code:items[0].fee_code,item_count:items.length,refunded:0,status,created_at:at,items,payments:[],refunds:[],payment_orders:[],flows:[]};orders.push(o);return o}
+ function receive(o:Row,channel:string,at:string){o.paid_at=at;o.status='PAID';o.channel=channel;const idx=payments.length+1;let payNo=null,trade=null;
+ if(channel!=='CASH'){payNo='PO-DEMO-'+idx;trade='CH-DEMO-'+idx;const intent={...pick(o),id:'PI-'+idx,pay_order_no:payNo,business_order_no:o.order_no,status:'SUCCESS',channel,amount:o.amount,channel_trade_no:trade,created_at:o.created_at,completed_at:at};intents.push(intent);o.payment_orders.push(intent);const flow={...pick(o),id:'FLOW-'+idx,flow_no:'FLOW-DEMO-'+idx,payment_order_no:payNo,business_order_no:o.order_no,channel,amount:o.amount,status:'SUCCESS',flow_type:'PAYMENT',created_at:at};flows.push(flow);o.flows.push(flow)}
+ const payment={...pick(o),id:'PAY-'+idx,payment_id:'PAY-'+idx,receipt_no:'RCPT-DEMO-'+idx,operator_name:'演示收款员',paid_at:at,received_at:at,created_at:at,amount:o.amount,channel,item_count:o.items.length,bill_no:o.items[0].bill_no,fee_code:o.items[0].fee_code,period:o.items[0].period,payment_order_no:payNo,channel_trade_no:trade};
+ payments.push(payment);o.payments.push(payment);for(const line of o.items){const b=bills.find(b=>b.id===line.bill_id)!;b.net_paid=yuan(cents(b.net_paid)+cents(line.amount));b.paid_at=at;b.payment_channel=channel}}
+ function pick(o:Row){const {project_id,project_name,building_id,building_name,room_id,room_number,order_no,owner_name}=o;return {project_id,project_name,building_id,building_name,room_id,room_number,owner_name,order_no,order_id:o.id}}
+ function seedRefund(o:Row,state:string,at:string){const line=o.items[0],b=bills.find(b=>b.id===line.bill_id)!;const amount=yuan(Math.floor(cents(line.amount)/5));const id='RF-DEMO-'+(refunds.length+1),r={...pick(o),id,refund_no:id,bill_id:b.id,bill_no:b.bill_no,fee_code:b.fee_code,reason:'演示：核对原物业费账单后退回差额',reason_type:'MISTAKE',status:state,channel:o.channel,amount,created_at:at,completed_at:state==='COMPLETED'?at:null};refunds.push(r);o.refunds.push(r);
+ if(state==='COMPLETED'){o.refunded=yuan(cents(o.refunded)+cents(amount));line.refunded=yuan(cents(line.refunded)+cents(amount));b.net_paid=yuan(cents(b.net_paid)-cents(amount));if(o.channel!=='CASH'){const f={...pick(o),id:'FLOW-'+id,flow_no:'FLOW-'+id,business_order_no:o.order_no,payment_order_no:o.payment_orders[0]?.pay_order_no,channel:o.channel,amount,status:'SUCCESS',flow_type:'REFUND',created_at:at};flows.push(f);o.flows.push(f)}}}
+ projects.forEach((p,pi)=>{const rate=[420,350,385][pi],water=382+pi*10;rates.push({id:'RATE-'+pi,project_id:p.id,rate:yuan(rate),status:'APPROVED',effective_period:month(-3),evidence:'离线演示按建筑面积计费'});tariffs.push({id:'WATER-'+pi,project_id:p.id,medium:'WATER',effective_period:month(-3),price1:yuan(water),wastewater_price:0,status:'APPROVED',evidence:'演示单价'});for(let bi=0;bi<3;bi++){const building_no=String(bi+1).padStart(2,'0'),building_name=building_no+'栋',building_id=!pi&&!bi?'B-DEMO':'B-'+pi+'-'+bi;buildings.push({id:building_id,name:building_name,building_no,project_id:p.id});
+ for(let j=0;j<12;j++){const n=rooms.length+1,number=String(101+100*Math.floor(j/3)+j%3),area=n===1?100:70+n%48;
+ const room={id:'ROOM-'+n,project_id:p.id,project_name:p.name,building_id,building_name,building_no,unit:'1',unit_no:'1',number,room_number:number,owner_name:'演示业主'+String(n).padStart(3,'0'),contract_area:area,property_area:area,area,owner_phone:'演示未留存',people:[],areaChanges:[],meters:[]};rooms.push(room);
+ for(const off of (n===1?[0]:[0,-1,-2])){const m=month(off),mode=(n+off+20)%10,qty=n===1?10:6+((n+off+12)%17);const two=[['P','PROPERTY','物业费',area*rate],['W','WATER','水费',qty*water]].map(([suffix,fee_code,fee_name,amount])=>{const id='BILL-'+room.id+'-'+suffix+(off?'-'+m:'');return {...pick({...room,order_no:null}),id,bill_no:id,room_id:room.id,fee_code,fee_name,period:m,amount:yuan(Number(amount)),effective_amount:yuan(Number(amount)),net_paid:0,status:'ACTIVE',description:fee_name==='物业费'?area+'㎡ × '+yuan(rate)+'元':qty+'吨 × '+yuan(water)+'元',usage_quantity:fee_name==='水费'?qty:area,price_version:fee_name==='水费'?'WATER-'+pi:'RATE-'+pi,created_at:date(m,1)}});bills.push(...two);if(n===1)continue;
+ const d=off?3+n%22:Math.min(new Date().getDate(),2+n%23);const at=date(m,d,9);
+ if(mode<6){const o=makeOrder(room,mode%2===0?two:[two[0]],'PENDING',at);receive(o,['CASH','WECHAT','ALIPAY'][n%3],date(m,d,10));if(mode===0)seedRefund(o,'COMPLETED',date(m,d,11));else if(mode===1&&n%2===0)seedRefund(o,'PENDING',date(m,d,11));else if(mode===3&&n%2)seedRefund(o,'REJECTED',date(m,d,11))}
+ else if(mode===7||mode===8||mode===9&&off===0)makeOrder(room,[two[0]],mode===7?'CLOSED':mode===8?'FAILED':'PENDING',at)
+ }}}});
+ return {projects,buildings,rooms,bills,orders,payments,refunds,intents,flows,rates,tariffs,makeOrder,receive};
+}
+

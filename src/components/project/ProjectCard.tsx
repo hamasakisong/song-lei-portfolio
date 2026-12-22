@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import type { ProjectRecord } from "../../content/projects";
 import { Reveal } from "../motion/Reveal";
 import { sweepFrom, sweepPage } from "../liquid-glass/glass-sweep";
+import { navigationSweep } from "../navigation/navigationSweep";
 
 export function ProjectCard({ project, featured = false }: { project: ProjectRecord; featured?: boolean }) {
   const [isHovered, setIsHovered] = useState(false);
@@ -25,6 +26,7 @@ export function ProjectCard({ project, featured = false }: { project: ProjectRec
       keep: undefined,
       under: null,
       colors: ["#15545c", "#187c88", "#78c6c5", "#e0f2ed"],
+      tune: navigationSweep,
       work: Promise.resolve(),
       change: () => flushSync(() => { navigate(href); }),
     });

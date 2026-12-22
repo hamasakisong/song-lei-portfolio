@@ -1,0 +1,10 @@
+import {beforeEach,it,expect} from 'vitest';
+import './saas-feedback-rules.js';
+const rules=window.SaasFeedbackRules;
+let db;
+beforeEach(()=>{db={batches:[{id:'B1',status:'处理中'}],statements:[{id:'S1',batch:'B1',amount:10,count:1,version:'V2',status:'待重新核验'},{id:'S2',batch:'B1',amount:5,count:2,version:'V1',status:'渠道结算成功',feedbackVersion:'V1'}],refunds:[{id:'R1',order:'O1',amount:100,status:'结果未知'}],orders:[{id:'O1',status:'已支付'}]}});
+it('derives a batch from current statement versions and invalidates old feedback',()=>{rules.settlement(db,'statements','S1','success','now');expect(db.batches[0]).toMatchObject({status:'已完成',amount:15,count:3});db.statements[0].version='V3';rules.refreshBatch(db,'B1');expect(db.batches[0].status).toBe('处理中')});
+it('propagates unknown and failed feedback through batch and statement operations',()=>{rules.settlement(db,'settlements','B1','unknown','now');expect(db.statements.every(s=>s.status==='渠道结果未知')).toBe(true);expect(db.batches[0].status).toBe('结果未知');rules.settlement(db,'statements','S1','failed','later');expect(db.batches[0].status).toBe('存在异常');rules.settlement(db,'settlements','B1','pending','later');expect(db.batches[0].status).toBe('处理中')});
+it('refuses an empty batch instead of claiming completion',()=>{db.statements=[];expect(()=>rules.settlement(db,'settlements','B1','success','now')).toThrow();rules.refreshBatch(db,'B1');expect(db.batches[0].status).toBe('待核验')});
+it('queries only the original unknown refund without duplicating requests',()=>{rules.refund(db,'R1','pending','now');expect(db.orders[0].status).toBe('已支付');rules.refund(db,'R1','success','later');rules.refund(db,'R1','failed','duplicate');expect(db.refunds).toHaveLength(1);expect(db.refunds[0].status).toBe('已成功');expect(db.orders[0].status).toBe('已退款');expect(db.refunds[0].history).toHaveLength(2)});
+it('releases the unknown refund on explicit failure without marking the order refunded',()=>{rules.refund(db,'R1','failed','now');expect(db.refunds[0].status).toBe('已失败');expect(db.orders[0].status).toBe('已支付')});

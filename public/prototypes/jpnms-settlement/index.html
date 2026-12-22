@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="ja">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>日本 MS 收单业务管理与清结算系统｜HTML 交互原型</title>
+  <title>日本MS 加盟店管理・精算システム｜操作デモ</title>
+  <meta name="description" content="日本国内の架空加盟店の取引照合・精算を体験できるオフラインデモです。金額は日本円、日付は日本時間で表示します。" />
   <style>
     :root {
       --bg: #f5f7fb;
@@ -17,8 +18,13 @@
       --warn: #b45309;
       --danger: #b91c1c;
       --shadow: 0 12px 36px rgba(15, 23, 42, .08);
-      font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      font-family: "Meiryo", "Yu Gothic", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
     }
+    button, input, select, textarea { font-family: inherit; }
+    main, .grid, .card, .screen { min-width:0; }
+    .card { overflow-x:auto; }
+    .metric { overflow-wrap:anywhere; }
+    .card select { max-width:100%; }
     * { box-sizing: border-box; }
     body { margin: 0; color: var(--text); background: var(--bg); }
     .app { min-height: 100vh; display: grid; grid-template-columns: 260px 1fr; }
@@ -92,26 +98,26 @@
 <body>
   <div class="app">
     <aside>
-      <div class="brand">日本 MS 系统<br><small>HTML 交互原型</small></div>
+      <div class="brand">日本MS 加盟店管理<br><small>操作デモ</small></div>
       <nav id="nav"></nav>
       <div class="side-note">
-        交互原型边界：展示 PRD、流程、页面与交互；不连接生产环境，不处理真实卡公司文件。
+        オフラインの操作デモです。加盟店名・口座・取引はすべて架空のデータです。本番環境への接続や実際の送金は行いません。
       </div>
     </aside>
     <main>
       <header>
         <div>
-          <h1 id="title">运营工作台</h1>
-          <div class="sub" id="subtitle">从工作台进入商户准入、交易、对账、结算和系统配置。</div>
+          <h1 id="title">業務ダッシュボード</h1>
+          <div class="sub" id="subtitle">加盟店審査、取引照会、照合・精算、システム設定に進めます。</div>
         </div>
         <div class="toolbar">
-          <select id="roleSelect" title="切换示例角色">
-            <option>operator.demo｜运营</option>
-            <option>sales.demo｜销售</option>
-            <option>sales.manager｜销售主管</option>
-            <option>admin.demo｜管理员</option>
+          <select id="roleSelect" title="デモ用の利用者権限">
+            <option>運用担当（デモ）</option>
+            <option>営業担当（デモ）</option>
+            <option>営業責任者（デモ）</option>
+            <option>管理者（デモ）</option>
           </select>
-          <button class="btn ghost" onclick="showToast('已切换示例角色。生产环境仍以后端 RBAC 为最终权限边界。')">切换角色</button>
+          <button class="btn ghost" onclick="showToast('デモ用の権限を選択しました。実際のアクセス権限はサーバー側で判定します。')">権限を切り替える</button>
         </div>
       </header>
 
@@ -125,33 +131,78 @@
     </main>
   </div>
 
-  <div class="toast" id="toast"></div>
-  <div class="modal" id="modal" onclick="closeModal(event)">
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal" id="modal" role="dialog" aria-label="詳細・入力画面" aria-modal="true" onclick="closeModal(event)">
     <div class="modal-inner" id="modalBody"></div>
   </div>
 
   <script>
     const screens = [
-      ["dashboard", "运营工作台", "核心指标、待办和两条业务主线入口。"],
-      ["merchant", "商户准入", "一般商户到候选、配置、正式审核、启用。"],
-      ["transaction", "交易记录", "保存外部已发生交易，支持查询和详情。"],
-      ["reconciliation", "对账处理", "规则版本、严格匹配、单边差异和人工确认。"],
-      ["settlement", "商户结算", "按商户清分、手续费、计划付款登记。"],
-      ["admin", "系统配置", "卡公司规则、营业日、权限和审计。"],
-      ["architecture", "架构说明", "React + Spring Boot 模块化单体和外部边界。"]
+      ["dashboard", "業務ダッシュボード", "加盟店・照合・支払の状況と、対応が必要な項目を確認できます。"],
+      ["merchant", "加盟店審査", "加盟店の仮登録から契約、本審査、利用開始までの流れを確認できます。"],
+      ["transaction", "取引照会", "カード会社で処理された取引の一覧と明細を確認できます。"],
+      ["reconciliation", "取引照合", "照合条件と結果を確認し、片側にしかない明細の処理例を参照できます。"],
+      ["settlement", "加盟店精算", "加盟店ごとの精算額、手数料、振込予定日を確認できます。"],
+      ["admin", "システム設定", "カード会社との照合条件と、振込日の営業日設定を確認できます。"],
+      ["architecture", "システム構成", "React と Spring Boot を使ったシステム構成と、外部サービスとの役割分担を示します。"]
     ];
 
-    const merchantSteps = ["一般商户", "候选审核", "加盟店配置", "正式审核", "待启用", "已启用"];
-    const txRows = [
-      ["TRX-DEMO-001", "M-DEMO-001", "VISA_JP", "SALE", "2026-06-26", "10,000", "REGISTERED", "未对账"],
-      ["TRX-DEMO-002", "M-DEMO-001", "VISA_JP", "REFUND", "2026-06-27", "-1,000", "REGISTERED", "未对账"],
-      ["TRX-DEMO-003", "M-DEMO-001", "VISA_JP", "CHARGEBACK", "2026-06-28", "-2,000", "CONFIRMED", "待结算"]
-    ];
-    const diffRows = [
-      ["MATCHED", "TRX-DEMO-001", "EXT-001", "利用日、承认号、交易类型、金额一致"],
-      ["SYSTEM_ONLY", "TRX-DEMO-002", "-", "系统有退款记录，卡公司侧未出现"],
-      ["EXTERNAL_ONLY", "-", "EXT-003", "卡公司侧存在早期外记录"]
-    ];
+    const merchantSteps = ["仮登録", "一次審査", "契約設定", "本審査", "利用開始待ち", "利用中"];
+    // Linked synthetic snapshots. No production records, persistence or bank calls.
+    // M2.3 SettlementCalculator: aggregate each merchant/day, JPY HALF_UP; adjustments are not fee-bearing.
+    const msFixture = (() => {
+      const merchants=[
+        ['東京あおば商店','東京都・東京第一営業部',300,'VISA_JP'],['青かえで書房','大阪府・大阪営業部',325,'MASTER_JP'],
+        ['鴨川こもの店','京都府・京都営業部',250,'VISA_JP'],['北まち生活百貨','北海道・札幌営業部',275,'MASTER_JP'],
+        ['みなと晴海文具','神奈川県・横浜営業部',200,'VISA_JP'],['山もも茶房','兵庫県・神戸営業部',300,'MASTER_JP']
+      ].map(([name,area,bps,card],i)=>({id:'M-DEMO-'+String(i+1).padStart(3,'0'),name,area,bps,card}));
+      const S='SALE',R='REFUND',C='CHARGEBACK',E='EARLY_OUT', txs=[],externals=[],results=[],stmts=[], carries=new Map();
+      const add=(m,t,v,date,side,decision,stmt,approval=null)=>{
+        const num=results.length+1, tag=String(num).padStart(3,'0'), code=approval||'AP-DEMO-'+tag;
+        const base={merchant:m.id,card:m.card,type:t,date,amount:v,approval:code,terminal:'TERM-DEMO-'+m.id.slice(-3),masked:'******'};
+        const sys=side==='EXTERNAL_ONLY'?null:{...base,id:'TRX-DEMO-'+tag,status:decision==='OPEN'?'REGISTERED':'RECONCILED',stmt:stmt||''};
+        const ext=side==='SYSTEM_ONLY'?null:{...base,id:'EXT-DEMO-'+tag};
+        if(sys)txs.push(sys);if(ext)externals.push(ext);
+        const r={id:'DIFF-DEMO-'+tag, merchant:m.id,sys,ext,side,decision,stmt:stmt||'',note:decision==='OPEN'?'担当者が確認中です。':decision==='AUTO'?'照合対象の全項目が一致しました。':decision==='NOTE_ONLY'?'重複明細のため、備考を残して対応済みとしました。精算対象外です。':decision==='ACCEPT_EXTERNAL'?'カード会社の明細を確認し、先方の金額を採用しました。':'自社の取引明細を確認し、自社の金額を採用しました。'};
+        results.push(r);return r;
+      };
+      const book=(mi,day,when,status,rows)=>{
+        const m=merchants[mi-1],id='SET-'+day.replaceAll('-','')+'-'+String(mi).padStart(2,'0');
+        const entries=rows.map(([t,v],i)=>add(m,t,v,day,t===C?'SYSTEM_ONLY':t===E?'EXTERNAL_ONLY':'MATCHED',t===C?'ACCEPT_SYSTEM':t===E?'ACCEPT_EXTERNAL':'AUTO',id));
+        const sum=(types)=>entries.reduce((n,r)=>{const a=r.sys||r.ext;return n+(types.includes(a.type)?Math.abs(a.amount):0)},0);
+        const sale=sum([S]),refund=sum([R]),adj=sum([C,E]),base=Math.max(sale-refund,0),fee=Math.floor((base*m.bps+5000)/10000),prev=carries.get(m.id),carryIn=prev?.amount.carryOut||0;
+        const net=sale-refund-adj-fee+carryIn, payable=Math.max(net,0),carryOut=Math.min(net,0);
+        const stmt={id,merchant:m.id,name:m.name,day,when,status,bps:m.bps,entries,previous:carryIn?prev.id:null,
+          receipt:status==='PAID'?'SIM-BANK-'+id.slice(4):null,amount:{sale,refund,adj,base,fee,carryIn,net,payable,carryOut}};
+        stmts.push(stmt);if(status!=='PENDING_CONFIRMATION')carries.set(m.id,stmt);return stmt;
+      };
+      book(1,'2026-06-29','2026-07-03','PAYMENT_PENDING',[[S,10000],[R,-1000],[C,-2000]]);
+      book(2,'2026-06-29','2026-07-03','PAID',[[S,8300],[S,2701],[R,-1000]]);
+      book(3,'2026-06-30','2026-07-03','CARRIED_FORWARD',[[S,1000],[R,-1000]]);
+      book(4,'2026-06-30','2026-07-03','CARRIED_FORWARD',[[S,500],[R,-800],[C,-200]]);
+      book(5,'2026-06-30','2026-07-03','PAID',[[S,3500],[S,8500],[E,-700]]);
+      book(6,'2026-06-30','2026-07-03','PAID',[[S,10000],[R,-1000]]);
+      book(4,'2026-07-01','2026-07-06','PAYMENT_PENDING',[[S,7000],[S,1100],[R,-100]]);
+      book(2,'2026-07-03','2026-07-06','PENDING_CONFIRMATION',[[S,3200],[R,-250],[C,-800]]);
+      book(6,'2026-07-03','2026-07-06','PENDING_CONFIRMATION',[[S,5200],[E,-600]]);
+      const unpaired=add(merchants[0],S,1800,'2026-07-06','SYSTEM_ONLY','OPEN',null);
+      add(merchants[0],S,1820,'2026-07-06','EXTERNAL_ONLY','OPEN',null,unpaired.sys.approval);
+      add(merchants[1],R,-720,'2026-07-06','SYSTEM_ONLY','OPEN',null);
+      add(merchants[2],E,-330,'2026-07-06','EXTERNAL_ONLY','OPEN',null);
+      add(merchants[4],R,-100,'2026-07-06','EXTERNAL_ONLY','NOTE_ONLY',null);
+      return {merchants,txs,externals,results,stmts};
+    })();
+    const jpy=n=>Number(n).toLocaleString('ja-JP')+'円';
+    const jaDate=new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Tokyo'});
+    const dayLabel=d=>jaDate.format(new Date(d+'T00:00:00+09:00'));
+    const jaLabels={SALE:'売上',REFUND:'返品',CHARGEBACK:'チャージバック',EARLY_OUT:'早期外取引',
+      VISA_JP:'Visa',MASTER_JP:'Mastercard',REGISTERED:'登録済み',RECONCILED:'照合済み',
+      MATCHED:'完全一致',SYSTEM_ONLY:'自社のみ',EXTERNAL_ONLY:'カード会社のみ',
+      AUTO:'自動照合',OPEN:'確認待ち',ACCEPT_SYSTEM:'自社明細を採用',ACCEPT_EXTERNAL:'カード会社明細を採用',NOTE_ONLY:'備考を残して完了',
+      PAYMENT_PENDING:'振込結果の登録待ち',PENDING_CONFIRMATION:'精算確定待ち',PAID:'振込済み',CARRIED_FORWARD:'次回繰越（振込なし）'};
+    const label=key=>jaLabels[key]||key;
+    const txRows=msFixture.txs.map(t=>[t.id,t.merchant,label(t.card),label(t.type),dayLabel(t.date),jpy(t.amount),label(t.status),t.stmt?'照合済み':'確認待ち']);
+    const diffRows=msFixture.results.map(r=>[label(r.side),r.sys?.id||'—',r.ext?.id||'—',r.note]);
 
     function init() {
       document.getElementById("nav").innerHTML = screens.map(([id, label]) =>
@@ -179,28 +230,28 @@
     function renderDashboard() {
       dashboard.innerHTML = `
         <div class="grid cols-4">
-          ${metric("待候选审核", "3", "销售主管待处理")}
-          ${metric("待对账差异", "2", "需要运营确认")}
-          ${metric("本期可结算", "¥ 8,730", "2026-06-29")}
-          ${metric("匹配率", "78%", "VISA_JP v1")}
+          ${metric("取引のある加盟店",msFixture.merchants.length,"すべて架空の加盟店")}
+          ${metric("未解決の照合差異",msFixture.results.filter(r=>r.decision==="OPEN").length,"要対応の明細")}
+          ${metric("振込結果の登録待ち",jpy(msFixture.stmts.filter(s=>s.status==="PAYMENT_PENDING").reduce((n,s)=>n+s.amount.payable,0)),"支払待ちの精算書の合計")}
+          ${metric("完全一致率",Math.round(100*msFixture.results.filter(r=>r.side==="MATCHED").length/msFixture.results.length)+"%","照合結果の件数を基に算出")}
         </div>
         <div class="grid cols-2" style="margin-top:16px">
           <div class="card">
-            <h2>业务主线</h2>
+            <h2>業務の流れ</h2>
             <div class="flow">
-              ${["商户建档","候选审核","配置签约","正式审核","启用","交易","对账","结算"].map(x => `<span class="node">${x}</span>`).join('<span class="arrow">→</span>')}
+              ${["加盟店登録","一次審査","契約手続き","本審査","利用開始","取引","照合","精算"].map(x => `<span class="node">${x}</span>`).join('<span class="arrow">→</span>')}
             </div>
           </div>
           <div class="card">
-            <h2>今日待办</h2>
-            ${task("候选申请待审核", "M-DEMO-002", "merchant")}
-            ${task("对账差异待确认", "REC-DEMO-001", "reconciliation")}
-            ${task("商户结算待确认", "SET-20260629", "settlement")}
+            <h2>確認が必要な項目</h2>
+            ${task("加盟店情報を見る", "M-DEMO-001", "merchant")}
+            ${task("照合差異の確認", "未解決の明細を見る", "reconciliation")}
+            ${task("精算明細を見る", msFixture.stmts[0].id, "settlement")}
           </div>
         </div>
         <div class="card" style="margin-top:16px">
-          <h2>首期边界</h2>
-          <p>系统负责商户准入、交易记录保存、规则化对账、差异确认和付款登记；不执行银行卡授权、真实扣款、真实银行汇款，也不在首期处理卡公司文件格式解析。</p>
+          <h2>デモの対象範囲</h2>
+          <p>加盟店審査、取引照合、精算書の確認を体験できます。取引登録・差異処理・振込結果登録は画面例です。変更の保存、カードの与信・売上処理、銀行への振込、カード会社のファイル取込は行いません。</p>
         </div>`;
     }
 
@@ -208,34 +259,35 @@
       merchant.innerHTML = `
         <div class="card">
           <div class="toolbar" style="justify-content:space-between">
-            <h2>商户 M-DEMO-001｜东京サンプル商店</h2>
-            <button class="btn primary" onclick="advanceMerchant()">查看下一阶段</button>
+            <h2>加盟店 M-DEMO-001｜東京あおば商店</h2>
+            <button class="btn primary" onclick="advanceMerchant()">次の段階を見る</button>
           </div>
           <div class="steps" id="merchantSteps"></div>
           <div class="grid cols-3">
-            ${info("状态", '<span class="tag ok" id="merchantStatus">ACTIVE 已启用</span>')}
-            ${info("销售担当", "sales.demo / 东京第一营业部")}
-            ${info("结算周期", "T+3，节假日顺延到后一营业日")}
+            ${info("ステータス", '<span class="tag ok" id="merchantStatus">利用中</span>')}
+            ${info("営業担当", "青葉 花（架空）／東京都・東京第一営業部")}
+            ${info("振込サイクル", "精算日の3日後。休業日は翌営業日に繰り下げます。")}
           </div>
         </div>
         <div class="grid cols-2" style="margin-top:16px">
           <div class="card">
-            <h2>结算与签约配置</h2>
+            <h2>契約・精算条件</h2>
             <table><tbody>
-              <tr><td>主账户</td><td>0001 / 123 / 普通 / ****7890</td></tr>
-              <tr><td>统一手续费率</td><td>3.00%，JPY 四舍五入</td></tr>
-              <tr><td>卡公司签约</td><td>VISA_JP / 加盟店番号 JP-M-1001</td></tr>
+              <tr><td>振込先口座（架空）</td><td>サンプル銀行 日本橋支店／普通／末尾7890</td></tr>
+              <tr><td>加盟店手数料率</td><td>3.00%（1円未満は四捨五入）</td></tr>
+              <tr><td>契約カードブランド</td><td>Visa／加盟店番号 JP-M-1001</td></tr>
             </tbody></table>
           </div>
           <div class="card">
-            <h2>审核记录</h2>
+            <h2>審査履歴</h2>
             <table><tbody>
-              <tr><td>候选审核</td><td><span class="tag ok">通过</span> sales.manager</td></tr>
-              <tr><td>正式审核</td><td><span class="tag ok">通过</span> admin.demo</td></tr>
-              <tr><td>启用</td><td><span class="tag ok">完成</span> admin.demo</td></tr>
+              <tr><td>一次審査</td><td><span class="tag ok">承認済み</span> 営業責任者（デモ）</td></tr>
+              <tr><td>本審査</td><td><span class="tag ok">承認済み</span> 管理者（デモ）</td></tr>
+              <tr><td>利用開始</td><td><span class="tag ok">完了</span> 管理者（デモ）</td></tr>
             </tbody></table>
           </div>
         </div>`;
+      merchant.insertAdjacentHTML("beforeend",`<div class="card" style="margin-top:16px"><h2>デモに登場する加盟店</h2><table><thead><tr><th>加盟店番号・名称</th><th>営業部</th><th>契約ブランド</th><th>手数料率</th></tr></thead><tbody>${msFixture.merchants.map(m=>`<tr><td>${m.id} · ${m.name}</td><td>${m.area}</td><td>${label(m.card)}</td><td>${(m.bps/100).toFixed(2)}%</td></tr>`).join('')}</tbody></table></div>`);
       updateMerchantSteps(5);
     }
 
@@ -243,66 +295,62 @@
     function updateMerchantSteps(stage) {
       merchantStage = stage;
       document.getElementById("merchantSteps").innerHTML = merchantSteps.map((s, i) =>
-        `<div class="step ${i < stage ? "done" : i === stage ? "now" : ""}"><strong>${i + 1}. ${s}</strong><span>${i < stage ? "已完成" : i === stage ? "当前阶段" : "待处理"}</span></div>`
+        `<div class="step ${i < stage ? "done" : i === stage ? "now" : ""}"><strong>${i + 1}. ${s}</strong><span>${i < stage ? "完了" : i === stage ? "現在の段階" : "未着手"}</span></div>`
       ).join("");
       const status = document.getElementById("merchantStatus");
-      if (status) status.textContent = stage >= 5 ? "ACTIVE 已启用" : merchantSteps[stage];
+      if (status) status.textContent = stage >= 5 ? "利用中" : merchantSteps[stage];
     }
     function advanceMerchant() {
       updateMerchantSteps((merchantStage + 1) % 6);
-      showToast("已切换商户阶段。生产环境会校验权限、状态和版本。");
+      showToast("表示する審査段階を切り替えました。デモのため変更は保存されません。");
     }
 
     function renderTransaction() {
       transaction.innerHTML = `
         <div class="card">
           <div class="filters">
-            <input placeholder="商户编号 / 名称" value="M-DEMO-001" />
-            <select><option>VISA_JP</option><option>MASTER_JP</option></select>
-            <select><option>全部交易类型</option><option>SALE</option><option>REFUND</option><option>CHARGEBACK</option></select>
-            <button class="btn primary" onclick="showToast('已按条件筛选交易。')">筛选</button>
-            <button class="btn" onclick="openTxForm()">登记交易</button>
+            <input aria-label="加盟店番号または名称" placeholder="加盟店番号・名称" value="" />
+            <select aria-label="カードブランド"><option>すべてのブランド</option><option value="VISA_JP">Visa</option><option value="MASTER_JP">Mastercard</option></select>
+            <select aria-label="取引種別"><option>すべての取引種別</option><option value="SALE">売上</option><option value="REFUND">返品</option><option value="CHARGEBACK">チャージバック</option><option value="EARLY_OUT">早期外取引</option></select>
+            <button class="btn primary" onclick="showToast('絞り込みの操作例です。このデモでは全件を表示します。')">絞り込む</button>
+            <button class="btn" onclick="openTxForm()">取引を登録</button>
           </div>
-          ${table(["交易编号","商户","卡公司","类型","利用日","金额","清算状态","对账状态"], txRows, "openTxDetail")}
+          ${table(["取引番号","加盟店","カード会社","種別","利用日","金額","取引ステータス","照合状況"], txRows, "openTxDetail")}
         </div>`;
     }
 
     function renderReconciliation() {
       reconciliation.innerHTML = `
         <div class="grid cols-3">
-          ${metric("批次", "REC-DEMO-001", "VISA_JP / 2026-06-29")}
-          ${metric("规则版本", "v1", "利用日、承认号、交易类型、金额")}
-          ${metric("差异", "2", "待人工确认")}
+          ${metric("照合結果",msFixture.results.length,"複数の精算期間にまたがるサンプル")}
+          ${metric("照合ルール", "v1", "利用日・承認番号・取引種別・金額")}
+          ${metric("未解決の差異",msFixture.results.filter(r=>r.decision==="OPEN").length,"自社のみ／カード会社のみ")}
         </div>
         <div class="card" style="margin-top:16px">
           <div class="toolbar" style="justify-content:space-between">
-            <h2>严格对账结果</h2>
-            <button class="btn primary" onclick="showToast('已执行交互对账：金额不一致不会自动匹配。')">执行对账</button>
+            <h2>照合結果のサンプル</h2>
+            <button class="btn primary" onclick="showToast('登録済みのサンプル結果です。この操作で再照合は行いません。')">照合を実行</button>
           </div>
-          ${table(["结果","系统记录","外部记录","说明"], diffRows, "openDiff")}
+          ${table(["結果","自社明細","カード会社明細","説明"], diffRows, "openDiff")}
         </div>`;
     }
 
-    function renderSettlement() {
-      settlement.innerHTML = `
-        <div class="grid cols-4">
-          ${metric("销售", "¥ 10,000", "SALE")}
-          ${metric("退款/调整", "¥ -3,000", "REFUND + CHARGEBACK")}
-          ${metric("手续费", "¥ 270", "统一 3.00%")}
-          ${metric("应付净额", "¥ 8,730", "PAYMENT_PENDING")}
-        </div>
+    function renderSettlement(id=msFixture.stmts[0].id) {
+      const s=msFixture.stmts.find(x=>x.id===id),a=s.amount;
+      settlement.innerHTML=`
+        <div class="card" style="margin-bottom:16px"><label>表示する精算書 <select data-stmt onchange="renderSettlement(this.value)">${msFixture.stmts.map(b=>`<option value="${b.id}" ${b.id===id?'selected':''}>${dayLabel(b.day)} · ${b.name} · ${label(b.status)}</option>`).join('')}</select></label></div>
+        <div class="grid cols-4">${metric('売上',jpy(a.sale),'取引明細の合計')}${metric('返品・調整額',jpy(-(a.refund+a.adj)||0),'返品、確定済みチャージバック、早期外取引')}${metric('手数料',jpy(a.fee),'精算時の料率 '+(s.bps/100).toFixed(2)+'%')}${metric('振込予定額',jpy(a.payable),label(s.status))}</div>
         <div class="card" style="margin-top:16px">
-          <div class="toolbar" style="justify-content:space-between">
-            <h2>SET-20260629｜商户结算单</h2>
-            <button class="btn primary" onclick="showToast('已登记外部付款状态。注意：系统不执行真实银行汇款。')">登记付款结果</button>
-          </div>
-          <table>
-            <tbody>
-              <tr><td>清算日</td><td>2026-06-29</td><td>批次基准付款日</td><td>2026-07-02</td></tr>
-              <tr><td>商户计划付款日</td><td>2026-07-03（营业日顺延）</td><td>记账日期</td><td>2026-06-30</td></tr>
-              <tr><td>状态</td><td><span class="tag warn">PAYMENT_PENDING</span></td><td>边界</td><td>付款登记，不是真实汇款</td></tr>
-            </tbody>
-          </table>
+          <div class="toolbar" style="justify-content:space-between"><h2>${s.id}｜${s.name}</h2><button class="btn primary" ${s.status==='PAYMENT_PENDING'?'':'disabled'} onclick="showToast('振込結果の登録例です。記録の保存や実際の振込は行いません。')">振込結果を登録</button></div>
+          <table><tbody>
+          <tr><th>加盟店</th><td>${s.merchant}</td><th>ステータス</th><td>${label(s.status)}</td></tr>
+          <tr><th>精算日</th><td>${dayLabel(s.day)}</td><th>振込予定日（サンプル）</th><td>${dayLabel(s.when)}</td></tr>
+          ${s.id===msFixture.stmts[0].id?'<tr><th>振込基準日</th><td>2026/07/02</td><th>計上日</th><td>2026/06/30</td></tr>':''}
+          <tr><th>手数料の計算対象額</th><td>${jpy(a.base)}</td><th>内訳：返品額／調整額</th><td>${jpy(a.refund)} / ${jpy(a.adj)}（控除）</td></tr>
+          <tr><th>前回繰越額</th><td>${jpy(a.carryIn)}${s.previous?' · '+s.previous:''}</td><th>今回の差引精算額</th><td>${jpy(a.net)}</td></tr>
+          <tr><th>次回繰越額</th><td>${jpy(a.carryOut)}</td><th>振込照会番号（架空）</th><td>${s.receipt||'—'}</td></tr></tbody></table>
+          <p class="sub">手数料は加盟店別の日計で算出し、1円未満を四捨五入します。差引精算額＝売上－返品－調整額－手数料＋前回繰越額。0円以下の場合は振込を行いません。</p>
+          <h2>精算の対象明細</h2><table><thead><tr><th>採用した明細番号</th><th>採用根拠</th><th>種別</th><th>金額（円）</th></tr></thead><tbody>${s.entries.map(r=>{const t=r.sys||r.ext;return `<tr><td>${t.id}</td><td>${label(r.decision)}</td><td>${label(t.type)}</td><td>${jpy(t.amount)}</td></tr>`}).join('')}</tbody></table>
         </div>`;
     }
 
@@ -310,22 +358,22 @@
       admin.innerHTML = `
         <div class="grid cols-2">
           <div class="card">
-            <h2>卡公司对账规则</h2>
+            <h2>カード会社との照合ルール</h2>
             <table>
-              <thead><tr><th>字段</th><th>启用</th><th>说明</th></tr></thead>
+              <thead><tr><th>照合項目</th><th>適用</th><th>説明</th></tr></thead>
               <tbody>
-                ${["usageDate 利用日","approvalCode 承认号","transactionType 交易类型","amount 金额"].map(x => `<tr><td>${x}</td><td><span class="tag ok">启用</span></td><td>必须完全一致</td></tr>`).join("")}
-                ${["terminalNumber 终端号","maskedCardNumber 卡号掩码"].map(x => `<tr><td>${x}</td><td><span class="tag">忽略</span></td><td>当前 v1 不参与匹配</td></tr>`).join("")}
+                ${["利用日","承認番号","取引種別","金額"].map(x => `<tr><td>${x}</td><td><span class="tag ok">適用</span></td><td>完全一致が必要</td></tr>`).join("")}
+                ${["端末番号","カード番号（マスク済み）"].map(x => `<tr><td>${x}</td><td><span class="tag">対象外</span></td><td>現行ルールでは照合しません</td></tr>`).join("")}
               </tbody>
             </table>
           </div>
           <div class="card">
-            <h2>营业日配置</h2>
+            <h2>営業日カレンダー</h2>
             <table><tbody>
-              <tr><td>2026-07-02</td><td><span class="tag danger">非工作日</span></td><td>示例节假日</td></tr>
-              <tr><td>2026-07-03</td><td><span class="tag ok">工作日</span></td><td>顺延后付款日</td></tr>
+              <tr><td>2026/07/02</td><td><span class="tag danger">休業日</span></td><td>デモ用に設定した休業日（日本の祝日ではありません）</td></tr>
+              <tr><td>2026/07/03</td><td><span class="tag ok">営業日</span></td><td>繰り下げ後の振込日</td></tr>
             </tbody></table>
-            <p class="sub">后续修改节假日不追溯历史付款记录。</p>
+            <p class="sub">営業日の変更は、確定済みの振込記録には反映されません。</p>
           </div>
         </div>`;
     }
@@ -333,23 +381,23 @@
     function renderArchitecture() {
       architecture.innerHTML = `
         <div class="card">
-          <h2>架构总览</h2>
+          <h2>システムの全体像</h2>
           <div class="flow">
-            <span class="node">业务用户</span><span class="arrow">→</span>
+            <span class="node">業務担当者</span><span class="arrow">→</span>
             <span class="node">React + TypeScript</span><span class="arrow">→</span>
             <span class="node">Spring Boot REST API</span><span class="arrow">→</span>
-            <span class="node">模块化单体</span><span class="arrow">→</span>
+            <span class="node">モジュラーモノリス</span><span class="arrow">→</span>
             <span class="node">H2 / PostgreSQL</span>
           </div>
         </div>
         <div class="grid cols-3" style="margin-top:16px">
-          ${info("后端模块", "IAM、Merchant、Transaction、Reconciliation、Settlement、Reference")}
-          ${info("接口契约", "REST / OpenAPI / 统一错误结构")}
-          ${info("外部边界", "卡公司与银行在系统外执行真实交易和汇款")}
+          ${info("サーバー側の機能", "認証・権限、加盟店、取引、照合、精算、マスタ管理")}
+          ${info("API仕様", "REST／OpenAPI／共通エラー形式")}
+          ${info("外部機関との役割分担", "実際の決済・振込は、カード会社・銀行が行います。")}
         </div>
         <div class="card" style="margin-top:16px">
-          <h2>系统设计说明</h2>
-          <p>前端负责页面和流程反馈，后端负责权限、状态流转、对账和金额计算。模块化单体降低部署复杂度，同时保留清晰业务边界。本地 H2 用于零安装交互体验，生产环境可接入 PostgreSQL。</p>
+          <h2>設計の概要</h2>
+          <p>画面は操作と結果表示を担当し、業務システムのサーバー側で権限管理・ステータス更新・照合・金額計算を行います。ローカル版には H2 を使用し、本番構成では PostgreSQL への接続を想定しています。このHTMLデモはどちらにも接続しません。</p>
         </div>`;
     }
 
@@ -369,45 +417,44 @@
 
     function openTxDetail(i) {
       const r = txRows[i];
-      openModal(`<h2>交易详情｜${r[0]}</h2>
-        <div class="grid cols-3">${info("商户", r[1])}${info("卡公司", r[2])}${info("金额", r[5] + " JPY")}</div>
+      openModal(`<h2>取引明細｜${r[0]}</h2>
+        <div class="grid cols-3">${info("加盟店",msFixture.merchants.find(m=>m.id===r[1]).name+" · "+r[1])}${info("カード会社", r[2])}${info("金額", r[5])}</div>
         <div class="card" style="box-shadow:none;margin-top:14px"><table><tbody>
-          <tr><td>利用日</td><td>${r[4]}</td><td>承认号</td><td>AP-202606-${i + 1}</td></tr>
-          <tr><td>终端号</td><td>TERM-01</td><td>卡号掩码</td><td>411111******1111</td></tr>
-          <tr><td>边界说明</td><td colspan="3">交易已由外部卡公司/银行体系完成，本系统只保存业务记录。</td></tr>
+          <tr><td>利用日</td><td>${r[4]}</td><td>承認番号</td><td>${msFixture.txs[i].approval}</td></tr>
+          <tr><td>端末番号</td><td>${msFixture.txs[i].terminal}</td><td>カード番号（マスク済み）</td><td>${msFixture.txs[i].masked}</td></tr>
+          <tr><td>関連する精算書</td><td colspan="3">${msFixture.txs[i].stmt||"精算対象外"}</td></tr><tr><td>業務上の注意</td><td colspan="3">カード会社・銀行で処理された取引の記録です。この画面では決済を行いません。</td></tr>
         </tbody></table></div>`);
     }
     function openTxForm() {
-      openModal(`<h2>登记交易｜原型表单</h2>
+      openModal(`<h2>取引を登録｜入力例</h2>
         <div class="grid cols-2">
-          <input value="M-DEMO-001" /><select><option>SALE 销售</option><option>REFUND 退货</option><option>CHARGEBACK 拒付</option></select>
-          <input value="2026-06-29" /><input value="10000" />
-          <input value="AP-202606-NEW" /><input value="411111******1111" />
+          <label>加盟店番号<br><input value="M-DEMO-001" /></label><select aria-label="取引種別"><option value="SALE">売上</option><option value="REFUND">返品</option><option value="CHARGEBACK">チャージバック</option></select>
+          <label>利用日（日本時間）<br><input value="2026/06/29" /></label><label>取引金額（円）<br><input value="10000" /></label>
+          <label>承認番号<br><input value="AP-202606-NEW" /></label><label>カード番号（マスク済み）<br><input value="******" /></label>
         </div>
-        <p class="muted-box">校验规则：必须关联 ACTIVE 商户；卡号只能保存掩码；已清算交易不可直接修改。</p>
-          <button class="btn primary" onclick="showToast('原型已保存示例交易。'); hideModal()">保存</button>`);
+        <p class="muted-box">利用中の加盟店が対象です。カード番号はマスクした値のみ使用し、精算済みの取引は直接変更できません。</p>
+          <button class="btn primary" onclick="showToast('入力例のため、取引は登録されていません。'); hideModal()">保存</button>`);
     }
     function openDiff(i) {
-      const r = diffRows[i];
-      openModal(`<h2>差异详情｜${r[0]}</h2>
-        <div class="split">
-          <div class="compare"><h3>系统记录</h3>${compareFields(r[1] || "-", "2026-06-27", "REFUND", "¥ -1,000")}</div>
-          <div class="compare"><h3>卡公司记录</h3>${compareFields(r[2] || "-", "2026-06-27", "REFUND", i === 0 ? "¥ 10,000" : "¥ -980")}</div>
-        </div>
-        <p class="muted-box">金额或任一启用字段不同，不建立自动匹配；需运营确认可信来源并记录理由。</p>
-        <textarea placeholder="处理理由：例如以卡公司结果为准，已与卡公司确认。"></textarea>
+      const r=msFixture.results[i];
+      const fields=t=>t?compareFields(t.id,dayLabel(t.date),label(t.type),jpy(t.amount),t.approval):'<p class="sub">該当する明細はありません。</p>';
+      openModal(`<h2>照合結果｜${label(r.side)}</h2>
+        <p class="sub">${r.id} · ${r.merchant} · ${label(r.decision)} · ${r.note} · 精算書：${r.stmt||'対象外'}</p>
+        <div class="split"><div class="compare"><h3>自社明細</h3>${fields(r.sys)}</div><div class="compare"><h3>カード会社明細</h3>${fields(r.ext)}</div></div>
+        <p class="muted-box">金額を含む照合項目のいずれかが異なる場合、自動では照合しません。担当者が根拠となる明細を確認し、処理理由を記録します。</p>
+        <textarea aria-label="対応理由" placeholder="対応理由（例：カード会社に照会し、先方の明細と金額が一致したため）"></textarea>
         <div class="toolbar">
-          <button class="btn primary" onclick="showToast('已接受系统侧并关闭差异。'); hideModal()">接受系统</button>
-          <button class="btn primary" onclick="showToast('已接受外部侧并关闭差异。'); hideModal()">接受外部</button>
-          <button class="btn" onclick="showToast('已备注关闭。'); hideModal()">备注关闭</button>
+          <button class="btn primary" onclick="showToast('対応方法の例です。差異の状態は変更されません。'); hideModal()">自社明細を採用</button>
+          <button class="btn primary" onclick="showToast('対応方法の例です。差異の状態は変更されません。'); hideModal()">カード会社明細を採用</button>
+          <button class="btn" onclick="showToast('対応方法の例です。理由は保存されません。'); hideModal()">備考を残して完了</button>
         </div>`);
     }
-    function compareFields(no, date, type, amount) {
-      return [["编号", no], ["利用日", date], ["交易类型", type], ["金额", amount], ["承认号", "AP-202606-1"]]
+    function compareFields(no, date, type, amount, approval) {
+      return [["番号", no], ["利用日", date], ["取引種別", type], ["金額", amount], ["承認番号", approval]]
         .map(([k, v]) => `<div class="field"><b>${k}</b><span>${v}</span></div>`).join("");
     }
     function openModal(html) {
-      document.getElementById("modalBody").innerHTML = html + `<div style="text-align:right;margin-top:14px"><button class="btn" onclick="hideModal()">关闭</button></div>`;
+      document.getElementById("modalBody").innerHTML = html + `<div style="text-align:right;margin-top:14px"><button class="btn" onclick="hideModal()">閉じる</button></div>`;
       document.getElementById("modal").classList.add("show");
     }
     function closeModal(e) { if (e.target.id === "modal") hideModal(); }

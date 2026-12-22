@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import { GlassActionButton } from "../liquid-glass/glass-action-button";
+import { navigationSweep } from "./navigationSweep";
 
 const TEAL = ["#15545c", "#187c88", "#78c6c5", "#e0f2ed"];
 
@@ -45,11 +46,12 @@ export function ProjectActionButton({ to, children, className = "" }: { to: "/#w
       className={`portfolio-action-button ${className}`}
       pendingLabel="正在打开"
       successLabel={children}
-      resetAfter={1000}
+      resetAfter={200}
       onAction={() => undefined}
       sweep={{
         from: "center",
         colors: TEAL,
+        tune: navigationSweep,
         change: openDestination,
       }}
     >

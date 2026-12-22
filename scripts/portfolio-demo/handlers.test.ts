@@ -11,7 +11,7 @@ describe('offline portfolio workflows',()=>{
   h(url('/api/cases/1/stages/signing'),'POST',{status:'已提交',handler:'演示经办人'});
   const c:any=h(url('/api/cases/1/stages/signing'),'POST',{status:'已办结',handler:'演示经办人'});expect(c.signing_status).toBe('已办结');
  });
- it('CRM filters and paginates fourteen synthetic cases',()=>{const h=crm();const list:any=h(url('/api/cases?page=2&page_size=10'),'GET',{});expect(list.items).toHaveLength(4);expect(list.total).toBe(14);});
+ it('CRM filters and paginates diversified synthetic cases',()=>{const h=crm();const list:any=h(url('/api/cases?page=2&page_size=10'),'GET',{});expect(list.items).toHaveLength(10);expect(list.total).toBe(104);const tail:any=h(url('/api/cases?page=11&page_size=10'),'GET',{});expect(tail.items).toHaveLength(4);});
  it('property cash collection writes off each selected bill once and retains change',()=>{
   const h=property();const order:any=h(url('/api/orders'),'POST',{billIds:['BILL-ROOM-1-P','BILL-ROOM-1-W']});expect(order.amount).toBe(458.2);
   expect(()=>h(url(`/api/orders/${order.id}/cash-payment`),'POST',{received:400})).toThrow();
