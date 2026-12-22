@@ -52,7 +52,7 @@ const projectRecords: ProjectRecord[] = [
       { title: "商户组与审核机制", detail: "通过商户组完成批量关联，并以创建、审核、发布流程控制营销活动上线风险。" },
     ],
     evidence: [
-      { label: "查看 Figma 原型", href: "https://www.figma.com/design/tKmJNmf4myINOLQ4BKAoKy/%E7%94%B5%E5%AD%90%E5%88%B8%E7%B3%BB%E7%BB%9F%E5%90%8E%E5%8F%B0%E7%AE%A1%E7%90%86%E8%A7%86%E8%A7%89%E4%BC%98%E5%8C%96%E5%8E%9F%E5%9E%8B?t=j6DcBBKS1q7Acnc4-0", kind: "figma" },
+      { label: "查看 Figma 原型", href: "https://www.figma.com/design/tKmJNmf4myINOLQ4BKAoKy?node-id=6-3", kind: "figma" },
       { label: "体验交互原型", href: "/prototypes/coupon-admin/index.html", kind: "document" },
     ],
     media: [],
@@ -267,7 +267,7 @@ const projectRecords: ProjectRecord[] = [
       { title: "对账差错与岗位边界", detail: "支持模拟渠道账单自动匹配、长短款和金额不符核查；管理员、运营、审核、财务与商户操作员按岗位和数据归属隔离。" },
     ],
     evidence: [
-      { label: "查看 Figma 原型", href: "https://www.figma.com/design/AqUI9s9AZwMVgKuIHD0lgH?node-id=55-142", kind: "figma" },
+      { label: "查看 Figma 原型", href: "https://www.figma.com/design/AqUI9s9AZwMVgKuIHD0lgH?node-id=79-1818", kind: "figma" },
       { label: "体验交互原型", href: "/prototypes/saas-suite/index.html", kind: "document" },
     ],
     media: [],
