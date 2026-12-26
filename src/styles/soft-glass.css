@@ -95,6 +95,13 @@ body { background: var(--canvas); }
 .constraint-grid > div,.decision { padding:0; border:0; background:transparent; }
 .decision h3 { font-size:1rem; }
 .decision p { font-size:.95rem; }
+.decision + .decision { border-top:1px solid var(--line); padding-top:20px; }
+.experience-narrative { max-width:960px; }
+.experience-narrative .experience-portfolio { margin-bottom:28px; }
+.experience-narrative .portfolio-evidence__grid { grid-template-columns:1fr; }
+.experience-narrative .portfolio-evidence__item { min-height:0; }
+.experience-narrative .portfolio-evidence__item h3 { margin-top:16px; }
+.experience-narrative blockquote { margin:0; font-size:1.05rem; line-height:1.85; }
 .portfolio-evidence__links a { border-radius:999px; background:var(--surface-solid); }
 .portfolio-evidence__links > .prototype-link { min-height:48px; padding:0 24px; gap:10px; font-size:.9rem; color:var(--accent-dark); background:rgba(255,255,255,.35); border:1px solid var(--glass-border); }
 .media-item img { min-height:0; object-fit:contain; border-radius:16px; }

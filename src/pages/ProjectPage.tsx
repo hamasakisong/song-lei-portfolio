@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { findProject, type ProjectRecord } from "../content/projects";
 import { ProjectMedia } from "../components/project/ProjectMedia";
 import { PrototypeLinks } from "../components/project/PrototypeLinks";
+import { ProjectSection, ProjectDetails } from "../components/project/ProjectSection";
 import { Reveal } from "../components/motion/Reveal";
 import { NotFoundPage } from "./NotFoundPage";
 
@@ -42,18 +43,18 @@ function ProjectCasePage({ project }: { project: ProjectRecord }) {
         </aside>
         <div className="case-narrative">
           <Reveal><Link className="back-link" to="/#work">返回精选案例</Link></Reveal>
-          <CaseSection index="01" title="项目背景与业务问题"><p>{project.problem}</p></CaseSection>
-          <CaseSection index="02" title="我的角色"><p>{project.role}</p></CaseSection>
-          <CaseSection index="03" title="目标、约束与范围">
+          <ProjectSection title="项目背景与业务问题"><p>{project.problem}</p></ProjectSection>
+          <ProjectSection title="我的角色"><p>{project.role}</p></ProjectSection>
+          <ProjectSection title="主要功能"><ProjectDetails items={project.portfolio} /></ProjectSection>
+          <ProjectSection title="业务范围">
           <div className="constraint-grid">{project.constraints.map((item) => <div key={item}>{item}</div>)}</div>
-          </CaseSection>
-          <CaseSection index="04" title="关键决策与取舍">
-          <div className="decision-grid">{project.decisions.map((item) => <div className="decision" key={item.title}><h3>{item.title}</h3><p>{item.detail}</p></div>)}</div>
-          </CaseSection>
-          <CaseSection index="05" title="查看原型"><PortfolioEvidence project={project} /></CaseSection>
-          {project.media.length > 0 && <CaseSection index="06" title="界面预览"><ProjectMedia media={project.media} /></CaseSection>}
-          <CaseSection index="07" title="结果与交付"><ul className="outcome-list">{project.outcome.map((item) => <li key={item}>{item}</li>)}</ul></CaseSection>
-          <CaseSection index="08" title="复盘"><blockquote>{project.reflection}</blockquote></CaseSection>
+          </ProjectSection>
+          <ProjectSection title="关键决策与取舍"><ProjectDetails items={project.decisions} /></ProjectSection>
+          <ProjectSection title="业务难点与处理"><ProjectDetails items={project.difficulties} /></ProjectSection>
+          <ProjectSection title="结果与交付"><ul className="outcome-list">{project.outcome.map((item) => <li key={item}>{item}</li>)}</ul></ProjectSection>
+          <ProjectSection title="查看原型"><PortfolioEvidence project={project} /></ProjectSection>
+          {project.media.length > 0 && <ProjectSection title="界面预览"><ProjectMedia media={project.media} /></ProjectSection>}
+          <ProjectSection title="复盘"><blockquote>{project.reflection}</blockquote></ProjectSection>
         </div>
       </div>
       <nav className="case-next" aria-label="案例导航"><div className="container"><Link to="/#work">继续查看其他案例</Link></div></nav>
@@ -65,8 +66,4 @@ function PortfolioEvidence({ project }: { project: ProjectRecord }) {
   return <div className="portfolio-evidence">
     {project.evidence.length > 0 && <PrototypeLinks items={project.evidence} />}
   </div>;
-}
-
-function CaseSection({ title, children }: { index: string; title: string; children: React.ReactNode }) {
-  return <Reveal className="case-section" ><div className="case-section__label"><h2>{title}</h2></div><div className="case-section__content">{children}</div></Reveal>;
 }
